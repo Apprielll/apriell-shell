@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import Quickshell
+import Quickshell.Hyprland
 
 PopupWindow {
     id: win
@@ -10,7 +11,7 @@ PopupWindow {
     property int panelWidth: 268
     property string instance: ""
     property bool centeredOnTarget: false
-    property bool requestKeyboardFocus: false
+    property bool keyboardFocusRequested: false
     default property alias content: holder.data
     readonly property bool shown: PanelController.current === instance + name
 
@@ -23,11 +24,16 @@ PopupWindow {
     anchor.rect.height: centeredOnTarget ? 1 : target.height
     anchor.adjustment: centeredOnTarget ? PopupAdjustment.FlipX | PopupAdjustment.SlideX : PopupAdjustment.All
     anchor.margins.top: centeredOnTarget ? 0 : 6
-    grabFocus: requestKeyboardFocus
+    grabFocus: false
     implicitWidth: panelWidth
     implicitHeight: Math.max(2, holder.childrenRect.height + 2)
     color: "transparent"
     visible: shown || frame.opacity > 0.01
+
+    function focusInput(input) {
+        keyboardFocusRequested = true;
+        Qt.callLater(() => input.forceActiveFocus());
+    }
 
     Rectangle {
         id: frame
@@ -64,6 +70,14 @@ PopupWindow {
 
         }
 
+    }
+
+    HyprlandFocusGrab {
+        id: focusGrab
+
+        windows: [win]
+        active: win.shown && win.keyboardFocusRequested
+        onCleared: if (win.shown) PanelController.closeNow()
     }
 
 }

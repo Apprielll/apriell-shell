@@ -1117,11 +1117,12 @@ PanelWindow {
     }
 
     HoverPopup {
+        id: wifiPopup
+
         target: wifiPill
         name: "net"
         instance: bar.scope
         panelWidth: 268
-        requestKeyboardFocus: true
 
         Column {
             width: parent.width
@@ -1318,6 +1319,10 @@ PanelWindow {
                         anchors.fill: parent
                         z: -1
                         color: Qt.rgba(1, 1, 1, 0.08)
+                    }
+
+                    TapHandler {
+                        onTapped: wifiPopup.focusInput(wifiPasswordInput)
                     }
 
                 }
@@ -1663,12 +1668,13 @@ PanelWindow {
     }
 
     HoverPopup {
+        id: calendarPopup
+
         target: clockPill
         name: "cal"
         instance: bar.scope
         panelWidth: 340
         centeredOnTarget: true
-        requestKeyboardFocus: true
 
         Flickable {
             width: 338
@@ -2049,6 +2055,10 @@ PanelWindow {
                             font: eventTitle.font
                         }
 
+                        TapHandler {
+                            onTapped: calendarPopup.focusInput(eventTitle)
+                        }
+
                     }
 
                     Row {
@@ -2075,6 +2085,10 @@ PanelWindow {
                                 color: Qt.rgba(1, 1, 1, 0.08)
                             }
 
+                            TapHandler {
+                                onTapped: calendarPopup.focusInput(eventDate)
+                            }
+
                         }
 
                         TextInput {
@@ -2094,6 +2108,10 @@ PanelWindow {
                                 anchors.fill: parent
                                 z: -1
                                 color: Qt.rgba(1, 1, 1, 0.08)
+                            }
+
+                            TapHandler {
+                                onTapped: calendarPopup.focusInput(eventTime)
                             }
 
                         }
