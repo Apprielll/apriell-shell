@@ -144,31 +144,36 @@ All three services must be running: BlueZ for Bluetooth, NetworkManager for Wi-F
 ### 5.2 File layout
 
 ```text
-~/.config/quickshell/topbar/
-  shell.qml
-  qmldir
-  Theme.qml
-  Bar.qml
-  Pill.qml
-  HoverPopup.qml
-  Icon.qml
-  PanelController.qml
-  modules/
-    Workspaces.qml
-    WindowTitle.qml
-    Clock.qml
-    Bluetooth.qml
-    Wifi.qml
-    Battery.qml
-    Power.qml
-~/.local/bin/topbar-cal        # calendar helper (section 6.6)
+~/.config/quickshell/apriell/
+  shell.qml                 # application entry point
+  qmldir                    # public QML type registry
+  components/               # reusable visual QML components
+    Icon.qml
+    Pill.qml
+    HoverPopup.qml
+  core/                     # shell wide singletons and coordination
+    Theme.qml
+    PanelController.qml
+    CalendarData.qml
+  features/                 # isolated user facing features
+    topbar/
+      Bar.qml
+      EventRow.qml
+    notifications/          # add when the feature is built
+    launcher/               # add when the feature is built
+    settings/               # add when the feature is built
+  helpers/                  # process scripts and data adapters
+    CalendarHelper.py
+    BatteryHelper.py
 ~/.local/share/topbar/manual-events.json
 ```
 
-Run it with `qs -c topbar`. Quickshell reloads automatically when you save a file, and `qs log -c topbar` shows errors. Autostart from Hyprland:
+`components/` is for reusable visual pieces. `core/` is for shell wide state and behavior. `features/<name>/` owns feature UI and state. `helpers/` contains scripts, not QML components. Register reusable QML types and singletons in the root `qmldir` with paths relative to the project root. Features should use `PanelController` and `HoverPopup` for shared popup behavior.
+
+Run it with `qs -c apriell`. Quickshell reloads automatically when you save a file, and `qs log -c apriell` shows errors. Autostart from Hyprland:
 
 ```ini
-exec-once = qs -c topbar
+exec-once = qs -c apriell
 ```
 
 ### 5.3 Hyprland config note
@@ -192,14 +197,19 @@ ShellRoot {
 }
 ```
 
-`qmldir` registers the singletons:
+`qmldir` registers the reusable types and singletons:
 
 ```text
-singleton Theme Theme.qml
-singleton PanelController PanelController.qml
+singleton Theme 1.0 core/Theme.qml
+singleton PanelController 1.0 core/PanelController.qml
+singleton CalendarData 1.0 core/CalendarData.qml
+Bar 1.0 features/topbar/Bar.qml
+HoverPopup 1.0 components/HoverPopup.qml
+Pill 1.0 components/Pill.qml
+Icon 1.0 components/Icon.qml
 ```
 
-`Theme.qml` holds the monochrome palette (same values as the mockup):
+`core/Theme.qml` holds the monochrome palette (same values as the mockup):
 
 ```qml
 pragma Singleton
@@ -221,13 +231,11 @@ Singleton {
 }
 ```
 
-`Bar.qml` is the layer-shell window. Anchoring left, right and top makes it full width and reserves space automatically:
+`features/topbar/Bar.qml` is the layer-shell window. Anchoring left, right and top makes it full width and reserves space automatically:
 
 ```qml
 import QtQuick
 import Quickshell
-import "modules"
-
 PanelWindow {
   id: bar
   anchors { top: true; left: true; right: true }
@@ -254,7 +262,7 @@ PanelWindow {
 }
 ```
 
-Icons use Nerd Font glyphs instead of SVG. `Icon.qml` is a thin wrapper:
+Icons use Nerd Font glyphs instead of SVG. `components/Icon.qml` is a thin wrapper:
 
 ```qml
 import QtQuick
@@ -274,7 +282,7 @@ Glyph codes (Font Awesome range in Nerd Fonts): Bluetooth `0xf294`, Wi-Fi `0xf1e
 This is the part that reproduces the mockup's panel behaviour. A singleton tracks which panel is open and runs the close delay:
 
 ```qml
-// PanelController.qml
+// core/PanelController.qml
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -290,7 +298,7 @@ Singleton {
 }
 ```
 
-`Pill.qml` is the shared pill. It forwards hover and click and takes its contents as children:
+`components/Pill.qml` is the shared pill. It forwards hover and click and takes its contents as children:
 
 ```qml
 import QtQuick
@@ -313,7 +321,7 @@ Rectangle {
 }
 ```
 
-`HoverPopup.qml` is the shared panel window. It is anchored to its pill, grows downward and right-aligns to the pill, and fades in:
+`components/HoverPopup.qml` is the shared panel window. It is anchored to its pill, grows downward and right-aligns to the pill, and fades in:
 
 ```qml
 import QtQuick
@@ -354,7 +362,7 @@ The popup stays visible until the fade finishes, then the window is released. If
 ### 6.3 Workspaces and window menu
 
 ```qml
-// modules/Workspaces.qml
+// features/topbar/Workspaces.qml
 import QtQuick
 import Quickshell.Hyprland
 
@@ -389,7 +397,7 @@ Row {
 The window title and its menu need three actions. Read the PID from the toplevel's IPC data, and refresh it right before showing the menu because it is not live-updated:
 
 ```qml
-// modules/WindowTitle.qml (logic part)
+// features/topbar/WindowTitle.qml (logic part)
 import Quickshell
 import Quickshell.Hyprland
 
@@ -407,7 +415,7 @@ Build the menu body as a `HoverPopup` (name `"win"`) with `panelWidth: 236`. The
 ### 6.4 Bluetooth
 
 ```qml
-// modules/Bluetooth.qml
+// features/topbar/Bluetooth.qml
 import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
@@ -459,7 +467,7 @@ Key properties (confirmed in the API docs): `BluetoothAdapter.enabled`, `.discov
 Quickshell's networking module is a NetworkManager client. Find the Wi-Fi device once and bind everything to it:
 
 ```qml
-// modules/Wifi.qml
+// features/topbar/Wifi.qml
 import QtQuick
 import Quickshell
 import Quickshell.Networking
@@ -515,7 +523,7 @@ Notes:
 The clock is the simple part:
 
 ```qml
-// modules/Clock.qml
+// features/topbar/Clock.qml
 import QtQuick
 import Quickshell
 
@@ -574,7 +582,7 @@ The "event in progress" square on the clock is a binding: show it when `Date.now
 ### 6.7 Battery
 
 ```qml
-// modules/Battery.qml
+// features/topbar/Battery.qml
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -609,7 +617,7 @@ Units and caveats:
 ### 6.8 Power menu
 
 ```qml
-// modules/Power.qml (actions)
+// features/topbar/Power.qml (actions)
 import Quickshell
 import Quickshell.Hyprland
 
@@ -649,13 +657,13 @@ The panel is a `HoverPopup` (name `"pwr"`, `panelWidth: 210`) with two views swi
 7. **Secrets**: the Google login stays inside `gcalcli` or `vdirsyncer`. Never store tokens in the QML tree or commit them.
 8. **Logs**: `qs log -c topbar` for runtime errors. Add `console.warn` in failure paths of the helper processes.
 9. **Version pin**: write down the Quickshell version you tested. The Networking module is newer than the Bluetooth and UPower ones, so check its API page after upgrades.
-10. **Autostart**: `exec-once = qs -c topbar`, and remove any other bar (Waybar, eww) so two bars do not fight over the top edge.
+10. **Autostart**: `exec-once = qs -c apriell`, and remove any other bar (Waybar, eww) so two bars do not fight over the top edge.
 
 ## 9. Troubleshooting
 
 | Symptom | Likely cause and fix |
 | --- | --- |
-| Bar does not appear | Run `qs -c topbar` in a terminal and read the error. A missing `qmldir` entry is the usual cause of "Theme is not a type". |
+| Bar does not appear | Run `qs -c apriell` in a terminal and read the error. A missing `qmldir` entry is the usual cause of "Theme is not a type". |
 | Workspaces do not switch | Check `Hyprland.usingLua`. Use `ws.activate()` rather than a hand-written dispatch string. |
 | Bluetooth list is empty | `systemctl status bluetooth`, and check `rfkill list`. `Bluetooth.defaultAdapter` is null when no adapter exists. |
 | Wi-Fi list is empty | NetworkManager must own the interface (not `iwd` standalone or `wpa_supplicant` alone). Make sure `scannerEnabled` is true while the panel is open. |

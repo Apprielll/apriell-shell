@@ -6,7 +6,7 @@ pragma Singleton
 Singleton {
     id: root
 
-    readonly property string helper: Qt.resolvedUrl("CalendarHelper.py").toString().replace("file://", "")
+    readonly property string helper: Qt.resolvedUrl("../helpers/CalendarHelper.py").toString().replace("file://", "")
     readonly property string manualPath: (Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share") + "/topbar/manual-events.json"
     property var events: []
     property var manualEvents: []

@@ -1,4 +1,5 @@
 import QtQuick
+import ".." as Apriell
 
 Rectangle {
     id: pill
@@ -13,7 +14,7 @@ Rectangle {
 
     implicitHeight: 24
     implicitWidth: row.implicitWidth + 18
-    color: invertOnHover && hover.hovered ? Theme.hi : hover.hovered ? Theme.hover : Theme.pill
+    color: invertOnHover && hover.hovered ? Apriell.Theme.hi : hover.hovered ? Apriell.Theme.hover : Apriell.Theme.pill
     opacity: isOff ? 0.45 : 1
 
     Row {
@@ -28,7 +29,7 @@ Rectangle {
 
         onHoveredChanged: {
             if (pill.panel !== "")
-                hovered ? PanelController.open(pill.panel) : PanelController.scheduleClose();
+                hovered ? Apriell.PanelController.open(pill.panel) : Apriell.PanelController.scheduleClose();
 
         }
     }

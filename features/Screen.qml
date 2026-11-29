@@ -1,0 +1,16 @@
+import Quickshell
+import ".." as Apriell
+
+Scope {
+    id: root
+
+    required property var modelData
+
+    Apriell.Bar {
+        modelData: root.modelData
+    }
+
+    Apriell.NotificationOverlay {
+        modelData: root.modelData
+    }
+}

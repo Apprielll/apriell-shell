@@ -1,10 +1,11 @@
 import QtQuick
+import ".." as Apriell
 
 Canvas {
     id: root
 
     property string name: "clock"
-    property color stroke: Theme.text
+    property color stroke: Apriell.Theme.text
 
     width: 14
     height: 14
@@ -26,7 +27,19 @@ Canvas {
             c.arc(x, y, r, 0, Math.PI * 2);
             c.stroke();
         };
-        if (name === "bluetooth") {
+        if (name === "bell") {
+            c.beginPath();
+            c.arc(7, 5.5, 4.2, Math.PI, 0);
+            c.lineTo(11.2, 9.5);
+            c.lineTo(13, 11);
+            c.lineTo(1, 11);
+            c.lineTo(2.8, 9.5);
+            c.closePath();
+            c.stroke();
+            c.beginPath();
+            c.arc(7, 12, 1.4, 0, Math.PI);
+            c.stroke();
+        } else if (name === "bluetooth") {
             line(7, 0.8, 7, 13.2);
             line(7, 0.8, 11, 4.5);
             line(11, 4.5, 3, 10.7);

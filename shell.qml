@@ -5,7 +5,7 @@ ShellRoot {
     Variants {
         model: Quickshell.screens
 
-        Bar {
+        Screen {
         }
 
     }

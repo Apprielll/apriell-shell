@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Hyprland
+import ".." as Apriell
 
 PopupWindow {
     id: win
@@ -13,7 +14,7 @@ PopupWindow {
     property bool centeredOnTarget: false
     property bool keyboardFocusRequested: false
     default property alias content: holder.data
-    readonly property bool shown: PanelController.current === instance + name
+    readonly property bool shown: Apriell.PanelController.current === instance + name
 
     anchor.item: target
     anchor.edges: centeredOnTarget ? Edges.Top | Edges.Left : Edges.Bottom | Edges.Right
@@ -45,7 +46,7 @@ PopupWindow {
         layer.enabled: true
 
         HoverHandler {
-            onHoveredChanged: hovered ? PanelController.keep() : PanelController.scheduleClose()
+            onHoveredChanged: hovered ? Apriell.PanelController.keep() : Apriell.PanelController.scheduleClose()
         }
 
         Column {
@@ -77,7 +78,7 @@ PopupWindow {
 
         windows: [win]
         active: win.shown && win.keyboardFocusRequested
-        onCleared: if (win.shown) PanelController.closeNow()
+        onCleared: if (win.shown) Apriell.PanelController.closeNow()
     }
 
 }

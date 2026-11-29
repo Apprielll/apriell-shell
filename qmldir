@@ -1,9 +1,8 @@
 module Apriell
-singleton Theme 1.0 Theme.qml
-singleton PanelController 1.0 PanelController.qml
-singleton CalendarData 1.0 CalendarData.qml
-Bar 1.0 Bar.qml
-HoverPopup 1.0 HoverPopup.qml
-Pill 1.0 Pill.qml
-Icon 1.0 Icon.qml
-EventRow 1.0 EventRow.qml
+singleton Theme 1.0 core/Theme.qml
+singleton PanelController 1.0 core/PanelController.qml
+singleton CalendarData 1.0 core/CalendarData.qml
+singleton Notifications 1.0 core/Notifications.qml
+Bar 1.0 features/topbar/Bar.qml
+NotificationOverlay 1.0 features/notifications/NotificationOverlay.qml
+Screen 1.0 features/Screen.qml

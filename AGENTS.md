@@ -14,6 +14,16 @@ file current when project conventions change.
   Quickshell services. Never ship mock devices, window PIDs, battery values,
   or calendar events as live data.
 
+## Project layout
+
+- `shell.qml` is the Quickshell entry point and composes enabled desktop features.
+- `qmldir` registers public QML types and singletons using paths relative to this folder.
+- `components/` contains reusable visual QML components such as `Icon`, `Pill`, and `HoverPopup`.
+- `core/` contains shell wide singletons and coordination such as `Theme`, `PanelController`, and `CalendarData`.
+- `features/<name>/` contains feature owned UI and state. The topbar lives in `features/topbar/`; future notifications, launcher, and settings features belong in their own folders.
+- `helpers/` contains process scripts and data adapters. These are not QML components.
+- Put shared presentation behavior in `components/` or `core/`, never in one feature when other features need it. Use `PanelController` and `HoverPopup` for shared popup behavior.
+
 ## Implementation rules
 
 - Keep changes scoped to the requested behavior. Preserve existing user edits.

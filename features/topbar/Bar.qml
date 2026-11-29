@@ -6,6 +6,9 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Networking
 import Quickshell.Services.UPower
+import "../../components"
+import "../.." as Apriell
+import "." as Topbar
 
 PanelWindow {
     id: bar
@@ -40,15 +43,15 @@ PanelWindow {
         return fullCapacity > 0 && design > 0 ? Math.max(0, Math.min(100, fullCapacity / design * 100)) : 0;
     }
     readonly property var batteryRows: [["Charge", batteryLevel + "%"], [charging ? "Time to full" : "Time remaining", duration(battery && battery.ready ? charging ? battery.timeToFull : battery.timeToEmpty : 0)], ["Full capacity", battery && battery.ready && battery.energyCapacity > 0 ? battery.energyCapacity.toFixed(1) + (designCapacity ? " / " + designCapacity : "") + " Wh" : "n/a"]]
-    readonly property var events: CalendarData.events
-    readonly property var manualEvents: CalendarData.manualEvents
+    readonly property var events: Apriell.CalendarData.events
+    readonly property var manualEvents: Apriell.CalendarData.manualEvents
     property string selectedDay: dateKey(new Date())
     property int month: new Date().getMonth()
     property int year: new Date().getFullYear()
     property int page: 0
     property bool confirmKill: false
     property string powerAction: ""
-    readonly property date lastSync: CalendarData.lastSync
+    readonly property date lastSync: Apriell.CalendarData.lastSync
     readonly property var holidays: ({
         "2026-01-01": "Tahun Baru 2026",
         "2026-01-16": "Isra Mi’raj",
@@ -140,7 +143,7 @@ PanelWindow {
         if (isNaN(+start))
             return ;
 
-        CalendarData.addEvent({
+        Apriell.CalendarData.addEvent({
             "id": "m" + Date.now(),
             "title": title.trim(),
             "start": start.toISOString(),
@@ -152,7 +155,7 @@ PanelWindow {
     }
 
     function removeEvent(id) {
-        CalendarData.removeEvent(id);
+        Apriell.CalendarData.removeEvent(id);
     }
 
     function dispatchWorkspace(id) {
@@ -179,7 +182,7 @@ PanelWindow {
             Hyprland.dispatch("movetoworkspace " + id);
             Hyprland.dispatch("workspace " + id);
         }
-        PanelController.closeNow();
+        Apriell.PanelController.closeNow();
     }
 
     function openWindowMenu() {
@@ -191,7 +194,7 @@ PanelWindow {
         windowPid = 0;
         Hyprland.refreshToplevels();
         pidProcess.running = true;
-        PanelController.open(scope + "win");
+        Apriell.PanelController.open(scope + "win");
     }
 
     function doPower() {
@@ -202,7 +205,7 @@ PanelWindow {
         else if (powerAction === "logout")
             dispatchHyprland("exit", "hl.dsp.exit()");
         powerAction = "";
-        PanelController.closeNow();
+        Apriell.PanelController.closeNow();
     }
 
     function doKill() {
@@ -211,7 +214,7 @@ PanelWindow {
             Quickshell.execDetached(["kill", "-9", String(pid)]);
 
         confirmKill = false;
-        PanelController.closeNow();
+        Apriell.PanelController.closeNow();
     }
 
     function duration(seconds) {
@@ -224,7 +227,7 @@ PanelWindow {
 
     screen: modelData
     implicitHeight: 30
-    color: Theme.bg
+    color: Apriell.Theme.bg
     onActiveNetworkChanged: {
         if (activeNetwork && !ipProcess.running)
             ipProcess.running = true;
@@ -274,7 +277,7 @@ PanelWindow {
     Process {
         id: batteryInfoProcess
 
-        command: ["python3", Qt.resolvedUrl("BatteryHelper.py").toString().replace("file://", "")]
+        command: ["python3", Qt.resolvedUrl("../../helpers/BatteryHelper.py").toString().replace("file://", "")]
         running: true
 
         stdout: StdioCollector {
@@ -335,7 +338,7 @@ PanelWindow {
 
     Rectangle {
         height: 1
-        color: Theme.border
+        color: Apriell.Theme.border
 
         anchors {
             left: parent.left
@@ -357,7 +360,7 @@ PanelWindow {
         Rectangle {
             width: 132
             height: 24
-            color: Theme.pill
+            color: Apriell.Theme.pill
 
             Row {
                 anchors.centerIn: parent
@@ -377,15 +380,15 @@ PanelWindow {
                         width: 24
                         height: 20
                         y: 2
-                        color: active ? Theme.hi : workspaceHover.hovered ? Theme.hover : "transparent"
+                        color: active ? Apriell.Theme.hi : workspaceHover.hovered ? Apriell.Theme.hover : "transparent"
                         opacity: ws ? 1 : 0.5
 
                         Text {
                             anchors.centerIn: parent
                             text: parent.number
-                            color: parent.active ? Theme.solid : Theme.sub
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSize
+                            color: parent.active ? Apriell.Theme.solid : Apriell.Theme.sub
+                            font.family: Apriell.Theme.fontFamily
+                            font.pixelSize: Apriell.Theme.fontSize
                             font.weight: parent.active ? Font.Bold : Font.Normal
                         }
 
@@ -409,17 +412,17 @@ PanelWindow {
             id: windowPill
 
             implicitWidth: Math.min(316, windowText.implicitWidth + 16)
-            color: PanelController.current === bar.scope + "win" || titleHover.hovered ? Theme.hover : "transparent"
-            onClicked: PanelController.current === bar.scope + "win" ? PanelController.closeNow() : bar.openWindowMenu()
+            color: Apriell.PanelController.current === bar.scope + "win" || titleHover.hovered ? Apriell.Theme.hover : "transparent"
+            onClicked: Apriell.PanelController.current === bar.scope + "win" ? Apriell.PanelController.closeNow() : bar.openWindowMenu()
 
             Text {
                 id: windowText
 
                 width: Math.min(300, implicitWidth)
                 text: bar.focused ? bar.focused.title + (bar.focused.appId ? " — " + bar.focused.appId : "") : "Desktop"
-                color: bar.focused ? Theme.text : Theme.sub
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSize
+                color: bar.focused ? Apriell.Theme.text : Apriell.Theme.sub
+                font.family: Apriell.Theme.fontFamily
+                font.pixelSize: Apriell.Theme.fontSize
                 elide: Text.ElideRight
             }
 
@@ -437,14 +440,14 @@ PanelWindow {
         anchors.centerIn: parent
         panel: bar.scope + "cal"
         onClicked: {
-            if (PanelController.current === bar.scope + "cal") {
-                PanelController.closeNow();
+            if (Apriell.PanelController.current === bar.scope + "cal") {
+                Apriell.PanelController.closeNow();
             } else {
                 const d = new Date();
                 bar.year = d.getFullYear();
                 bar.month = d.getMonth();
                 bar.selectedDay = bar.dateKey(d);
-                PanelController.open(bar.scope + "cal");
+                Apriell.PanelController.open(bar.scope + "cal");
             }
         }
 
@@ -454,9 +457,9 @@ PanelWindow {
 
         Text {
             text: Qt.formatDateTime(clock.date, "ddd dd MMM · HH:mm")
-            color: Theme.text
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSize
+            color: Apriell.Theme.text
+            font.family: Apriell.Theme.fontFamily
+            font.pixelSize: Apriell.Theme.fontSize
             font.weight: Font.DemiBold
         }
 
@@ -468,7 +471,7 @@ PanelWindow {
             })
             width: 6
             height: 6
-            color: Theme.hi
+            color: Apriell.Theme.hi
 
             SequentialAnimation on opacity {
                 running: liveEventIndicator.visible
@@ -506,6 +509,31 @@ PanelWindow {
         }
 
         Pill {
+            id: notificationPill
+
+            color: Apriell.Notifications.unreadCount > 0 && !Apriell.Notifications.dnd ? Apriell.Theme.hi : hovered ? Apriell.Theme.hover : "transparent"
+            onClicked: {
+                if (Apriell.Notifications.drawerOpen)
+                    Apriell.Notifications.closeDrawer();
+                else
+                    Apriell.Notifications.openDrawer(bar.scope);
+            }
+
+            Icon {
+                name: "bell"
+                stroke: Apriell.Notifications.unreadCount > 0 && !Apriell.Notifications.dnd ? Apriell.Theme.solid : Apriell.Theme.hi
+            }
+
+            Text {
+                text: Apriell.Notifications.dnd ? "DND" : Apriell.Notifications.unreadCount
+                color: Apriell.Notifications.unreadCount > 0 && !Apriell.Notifications.dnd ? Apriell.Theme.solid : Apriell.Theme.text
+                font.family: Apriell.Theme.fontFamily
+                font.pixelSize: 10
+                font.weight: Apriell.Notifications.unreadCount > 0 && !Apriell.Notifications.dnd ? Font.Bold : Font.Normal
+            }
+        }
+
+        Pill {
             id: btPill
 
             panel: bar.scope + "bt"
@@ -531,7 +559,7 @@ PanelWindow {
                         width: 3
                         height: 3
                         radius: 1.5
-                        color: Theme.text
+                        color: Apriell.Theme.text
                     }
 
                 }
@@ -552,7 +580,7 @@ PanelWindow {
                         width: 3
                         height: 3
                         radius: 1.5
-                        color: Theme.text
+                        color: Apriell.Theme.text
                     }
 
                 }
@@ -561,9 +589,9 @@ PanelWindow {
 
             Text {
                 text: bar.adapter && bar.adapter.enabled ? "On" : "Off"
-                color: Theme.text
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSize
+                color: Apriell.Theme.text
+                font.family: Apriell.Theme.fontFamily
+                font.pixelSize: Apriell.Theme.fontSize
             }
 
         }
@@ -581,9 +609,9 @@ PanelWindow {
 
             Text {
                 text: bar.activeNetwork ? Math.round(bar.activeNetwork.signalStrength * 100) + "%" : Networking.wifiEnabled ? "No link" : "Off"
-                color: Theme.text
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSize
+                color: Apriell.Theme.text
+                font.family: Apriell.Theme.fontFamily
+                font.pixelSize: Apriell.Theme.fontSize
             }
 
         }
@@ -593,7 +621,7 @@ PanelWindow {
 
             panel: bar.scope + "bat"
             visible: bar.battery && bar.battery.isLaptopBattery
-            onClicked: PanelController.open(bar.scope + "bat")
+            onClicked: Apriell.PanelController.open(bar.scope + "bat")
 
             Canvas {
                 id: batteryIcon
@@ -601,15 +629,15 @@ PanelWindow {
                 function paintBattery() {
                     const c = getContext("2d");
                     c.reset();
-                    c.strokeStyle = bar.lowBattery ? Theme.red : Theme.text;
-                    c.fillStyle = bar.lowBattery ? Theme.red : Theme.text;
+                    c.strokeStyle = bar.lowBattery ? Apriell.Theme.red : Apriell.Theme.text;
+                    c.fillStyle = bar.lowBattery ? Apriell.Theme.red : Apriell.Theme.text;
                     c.lineWidth = 1.4;
                     c.strokeRect(1, 2, 14, 10);
                     c.fillRect(15, 5, 2, 4);
                     c.fillRect(3, 4, Math.max(0, bar.batteryLevel / 100 * 10), 6);
                     if (bar.charging) {
-                        c.fillStyle = Theme.hi;
-                        c.strokeStyle = Theme.solid;
+                        c.fillStyle = Apriell.Theme.hi;
+                        c.strokeStyle = Apriell.Theme.solid;
                         c.lineWidth = 0.8;
                         c.beginPath();
                         c.moveTo(9, 2);
@@ -644,9 +672,9 @@ PanelWindow {
 
             Text {
                 text: bar.batteryLevel + "%"
-                color: bar.lowBattery ? Theme.red : Theme.text
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSize
+                color: bar.lowBattery ? Apriell.Theme.red : Apriell.Theme.text
+                font.family: Apriell.Theme.fontFamily
+                font.pixelSize: Apriell.Theme.fontSize
             }
 
         }
@@ -661,7 +689,7 @@ PanelWindow {
 
             Icon {
                 name: "power"
-                stroke: powerPill.hovered ? Theme.solid : Theme.hi
+                stroke: powerPill.hovered ? Apriell.Theme.solid : Apriell.Theme.hi
             }
 
         }
@@ -684,8 +712,8 @@ PanelWindow {
                 width: parent.width - 16
                 x: 8
                 text: bar.focused ? bar.focused.title : ""
-                color: Theme.text
-                font.family: Theme.fontFamily
+                color: Apriell.Theme.text
+                font.family: Apriell.Theme.fontFamily
                 font.pixelSize: 12
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
@@ -695,16 +723,16 @@ PanelWindow {
                 width: parent.width - 16
                 x: 8
                 text: "PID " + (bar.windowPid || "—") + " · workspace " + (bar.focused && bar.focused.workspace ? bar.focused.workspace.id : "—")
-                color: Theme.sub
-                font.family: Theme.fontFamily
+                color: Apriell.Theme.sub
+                font.family: Apriell.Theme.fontFamily
                 font.pixelSize: 10
             }
 
             Text {
                 x: 8
                 text: "MOVE TO WORKSPACE"
-                color: Theme.sub
-                font.family: Theme.fontFamily
+                color: Apriell.Theme.sub
+                font.family: Apriell.Theme.fontFamily
                 font.pixelSize: 10
             }
 
@@ -742,15 +770,15 @@ PanelWindow {
 
                         width: 34
                         height: 28
-                        color: current ? Theme.hover : moveHover.hovered ? Theme.hover : "transparent"
+                        color: current ? Apriell.Theme.hover : moveHover.hovered ? Apriell.Theme.hover : "transparent"
                         opacity: current ? 0.3 : 1
 
                         Text {
                             anchors.centerIn: parent
                             text: parent.destination
-                            color: Theme.text
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSize
+                            color: Apriell.Theme.text
+                            font.family: Apriell.Theme.fontFamily
+                            font.pixelSize: Apriell.Theme.fontSize
                         }
 
                         HoverHandler {
@@ -795,20 +823,20 @@ PanelWindow {
                 width: parent.width - 12
                 x: 6
                 height: 1
-                color: Theme.border
+                color: Apriell.Theme.border
             }
 
             Rectangle {
                 width: parent.width
                 height: 30
-                color: term.hovered ? Theme.hover : "transparent"
+                color: term.hovered ? Apriell.Theme.hover : "transparent"
 
                 Text {
                     x: 8
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Terminate"
-                    color: Theme.text
-                    font.family: Theme.fontFamily
+                    color: Apriell.Theme.text
+                    font.family: Apriell.Theme.fontFamily
                     font.pixelSize: 12
                 }
 
@@ -817,8 +845,8 @@ PanelWindow {
                     anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     text: "SIGTERM"
-                    color: Theme.sub
-                    font.family: Theme.fontFamily
+                    color: Apriell.Theme.sub
+                    font.family: Apriell.Theme.fontFamily
                     font.pixelSize: 10
                 }
 
@@ -829,7 +857,7 @@ PanelWindow {
                 TapHandler {
                     onTapped: {
                         bar.dispatchHyprland("killactive", "hl.dsp.window.close()");
-                        PanelController.closeNow();
+                        Apriell.PanelController.closeNow();
                     }
                 }
 
@@ -838,14 +866,14 @@ PanelWindow {
             Rectangle {
                 width: parent.width
                 height: 30
-                color: kill.hovered ? Theme.hi : "transparent"
+                color: kill.hovered ? Apriell.Theme.hi : "transparent"
 
                 Text {
                     x: 8
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Force kill"
-                    color: kill.hovered ? Theme.solid : Theme.text
-                    font.family: Theme.fontFamily
+                    color: kill.hovered ? Apriell.Theme.solid : Apriell.Theme.text
+                    font.family: Apriell.Theme.fontFamily
                     font.pixelSize: 12
                 }
 
@@ -854,8 +882,8 @@ PanelWindow {
                     anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     text: "SIGKILL"
-                    color: kill.hovered ? Theme.solid : Theme.sub
-                    font.family: Theme.fontFamily
+                    color: kill.hovered ? Apriell.Theme.solid : Apriell.Theme.sub
+                    font.family: Apriell.Theme.fontFamily
                     font.pixelSize: 10
                 }
 
@@ -878,8 +906,8 @@ PanelWindow {
             Text {
                 x: 8
                 text: "Force kill " + (bar.focused && bar.focused.appId ? bar.focused.appId : "window") + "?"
-                color: Theme.text
-                font.family: Theme.fontFamily
+                color: Apriell.Theme.text
+                font.family: Apriell.Theme.fontFamily
                 font.pixelSize: 12
                 font.weight: Font.DemiBold
             }
@@ -888,8 +916,8 @@ PanelWindow {
                 x: 8
                 width: parent.width - 16
                 text: "SIGKILL · PID " + (bar.windowPid || "—") + " · unsaved work is lost"
-                color: Theme.sub
-                font.family: Theme.fontFamily
+                color: Apriell.Theme.sub
+                font.family: Apriell.Theme.fontFamily
                 font.pixelSize: 10
                 wrapMode: Text.Wrap
             }
@@ -900,13 +928,13 @@ PanelWindow {
                 Rectangle {
                     width: 118
                     height: 30
-                    color: killCancelHover.hovered ? Theme.hover : "transparent"
+                    color: killCancelHover.hovered ? Apriell.Theme.hover : "transparent"
 
                     Text {
                         anchors.centerIn: parent
                         text: "Cancel"
-                        color: Theme.text
-                        font.family: Theme.fontFamily
+                        color: Apriell.Theme.text
+                        font.family: Apriell.Theme.fontFamily
                         font.pixelSize: 12
                     }
 
@@ -923,13 +951,13 @@ PanelWindow {
                 Rectangle {
                     width: 118
                     height: 30
-                    color: killNow.hovered ? Theme.hi : "transparent"
+                    color: killNow.hovered ? Apriell.Theme.hi : "transparent"
 
                     Text {
                         anchors.centerIn: parent
                         text: "Kill"
-                        color: killNow.hovered ? Theme.solid : Theme.text
-                        font.family: Theme.fontFamily
+                        color: killNow.hovered ? Apriell.Theme.solid : Apriell.Theme.text
+                        font.family: Apriell.Theme.fontFamily
                         font.pixelSize: 12
                     }
 
@@ -972,8 +1000,8 @@ PanelWindow {
                     x: 34
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Bluetooth"
-                    color: Theme.text
-                    font.family: Theme.fontFamily
+                    color: Apriell.Theme.text
+                    font.family: Apriell.Theme.fontFamily
                     font.pixelSize: 12
                     font.weight: Font.DemiBold
                 }
@@ -983,14 +1011,14 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 30
                     height: 16
-                    color: bar.adapter && bar.adapter.enabled ? Theme.hi : "#4a4a4a"
+                    color: bar.adapter && bar.adapter.enabled ? Apriell.Theme.hi : "#4a4a4a"
 
                     Rectangle {
                         width: 12
                         height: 12
                         x: bar.adapter && bar.adapter.enabled ? 16 : 2
                         y: 2
-                        color: bar.adapter && bar.adapter.enabled ? Theme.solid : Theme.text
+                        color: bar.adapter && bar.adapter.enabled ? Apriell.Theme.solid : Apriell.Theme.text
                     }
 
                     TapHandler {
@@ -1010,8 +1038,8 @@ PanelWindow {
                 x: 10
                 width: 248
                 text: "Turn on Bluetooth to see nearby devices"
-                color: Theme.sub
-                font.family: Theme.fontFamily
+                color: Apriell.Theme.sub
+                font.family: Apriell.Theme.fontFamily
                 font.pixelSize: 11
                 wrapMode: Text.Wrap
             }
@@ -1025,8 +1053,8 @@ PanelWindow {
                     x: 10
                     anchors.verticalCenter: parent.verticalCenter
                     text: bar.adapter && bar.adapter.discovering ? "Scanning…" : "NEARBY DEVICES"
-                    color: Theme.sub
-                    font.family: Theme.fontFamily
+                    color: Apriell.Theme.sub
+                    font.family: Apriell.Theme.fontFamily
                     font.pixelSize: 10
                     font.letterSpacing: 0.7
                 }
@@ -1037,7 +1065,7 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 26
                     height: 24
-                    color: bluetoothRefreshHover.hovered ? Theme.hover : "transparent"
+                    color: bluetoothRefreshHover.hovered ? Apriell.Theme.hover : "transparent"
 
                     HoverHandler {
                         id: bluetoothRefreshHover
@@ -1069,7 +1097,7 @@ PanelWindow {
 
                     width: parent.width
                     height: 30
-                    color: bluetoothDeviceHover.hovered ? Theme.hover : "transparent"
+                    color: bluetoothDeviceHover.hovered ? Apriell.Theme.hover : "transparent"
 
                     Row {
                         anchors.fill: parent
@@ -1081,8 +1109,8 @@ PanelWindow {
                             width: 14
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.connected ? "✓" : ""
-                            color: Theme.text
-                            font.family: Theme.fontFamily
+                            color: Apriell.Theme.text
+                            font.family: Apriell.Theme.fontFamily
                             font.pixelSize: 12
                         }
 
@@ -1090,8 +1118,8 @@ PanelWindow {
                             width: 120
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.name || modelData.deviceName
-                            color: Theme.text
-                            font.family: Theme.fontFamily
+                            color: Apriell.Theme.text
+                            font.family: Apriell.Theme.fontFamily
                             font.pixelSize: 12
                             font.weight: modelData.connected ? Font.Bold : Font.Normal
                             elide: Text.ElideRight
@@ -1101,8 +1129,8 @@ PanelWindow {
                             width: 98
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.state === BluetoothDeviceState.Connecting ? "Connecting…" : modelData.state === BluetoothDeviceState.Disconnecting ? "Disconnecting…" : modelData.connected ? "Connected" + (modelData.batteryAvailable ? " · " + Math.round(modelData.battery * 100) + "%" : "") : "Device"
-                            color: modelData.connected ? Theme.text : Theme.sub
-                            font.family: Theme.fontFamily
+                            color: modelData.connected ? Apriell.Theme.text : Apriell.Theme.sub
+                            font.family: Apriell.Theme.fontFamily
                             font.pixelSize: 10
                             horizontalAlignment: Text.AlignRight
                             elide: Text.ElideRight
@@ -1133,8 +1161,8 @@ PanelWindow {
                 }) ? bar.adapter.devices.values.filter((d) => {
                     return d.connected;
                 }).length + " device connected" : "No device connected"
-                color: Theme.sub
-                font.family: Theme.fontFamily
+                color: Apriell.Theme.sub
+                font.family: Apriell.Theme.fontFamily
                 font.pixelSize: 10
                 x: 10
             }
@@ -1168,8 +1196,8 @@ PanelWindow {
                     x: 32
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Wi-Fi"
-                    color: Theme.text
-                    font.family: Theme.fontFamily
+                    color: Apriell.Theme.text
+                    font.family: Apriell.Theme.fontFamily
                     font.pixelSize: 12
                     font.weight: Font.DemiBold
                 }
@@ -1179,14 +1207,14 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 30
                     height: 16
-                    color: Networking.wifiEnabled ? Theme.hi : "#4a4a4a"
+                    color: Networking.wifiEnabled ? Apriell.Theme.hi : "#4a4a4a"
 
                     Rectangle {
                         width: 12
                         height: 12
                         x: Networking.wifiEnabled ? 16 : 2
                         y: 2
-                        color: Networking.wifiEnabled ? Theme.solid : Theme.text
+                        color: Networking.wifiEnabled ? Apriell.Theme.solid : Apriell.Theme.text
                     }
 
                     TapHandler {
@@ -1202,8 +1230,8 @@ PanelWindow {
                 x: 10
                 width: 248
                 text: "Turn on Wi-Fi to see available networks"
-                color: Theme.sub
-                font.family: Theme.fontFamily
+                color: Apriell.Theme.sub
+                font.family: Apriell.Theme.fontFamily
                 font.pixelSize: 11
                 wrapMode: Text.Wrap
             }
@@ -1217,8 +1245,8 @@ PanelWindow {
                     x: 10
                     anchors.verticalCenter: parent.verticalCenter
                     text: bar.wifiDevice && bar.wifiDevice.scannerEnabled ? "Scanning…" : "AVAILABLE NETWORKS"
-                    color: Theme.sub
-                    font.family: Theme.fontFamily
+                    color: Apriell.Theme.sub
+                    font.family: Apriell.Theme.fontFamily
                     font.pixelSize: 10
                     font.letterSpacing: 0.7
                 }
@@ -1229,7 +1257,7 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 26
                     height: 24
-                    color: wifiRefreshHover.hovered ? Theme.hover : "transparent"
+                    color: wifiRefreshHover.hovered ? Apriell.Theme.hover : "transparent"
 
                     HoverHandler {
                         id: wifiRefreshHover
@@ -1261,7 +1289,7 @@ PanelWindow {
 
                     width: parent.width
                     height: 30
-                    color: wifiNetworkHover.hovered ? Theme.hover : "transparent"
+                    color: wifiNetworkHover.hovered ? Apriell.Theme.hover : "transparent"
 
                     Item {
                         x: 10
@@ -1288,8 +1316,8 @@ PanelWindow {
                         width: 174
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData.name
-                        color: Theme.text
-                        font.family: Theme.fontFamily
+                        color: Apriell.Theme.text
+                        font.family: Apriell.Theme.fontFamily
                         font.pixelSize: 12
                         font.weight: modelData.connected ? Font.Bold : Font.Normal
                         elide: Text.ElideRight
@@ -1300,8 +1328,8 @@ PanelWindow {
                         anchors.rightMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData.stateChanging ? "Connecting…" : Math.round(modelData.signalStrength * 100) + "%"
-                        color: modelData.connected ? Theme.text : Theme.sub
-                        font.family: Theme.fontFamily
+                        color: modelData.connected ? Apriell.Theme.text : Apriell.Theme.sub
+                        font.family: Apriell.Theme.fontFamily
                         font.pixelSize: 10
                     }
 
@@ -1345,8 +1373,8 @@ PanelWindow {
                     x: 10
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Ethernet"
-                    color: Theme.sub
-                    font.family: Theme.fontFamily
+                    color: Apriell.Theme.sub
+                    font.family: Apriell.Theme.fontFamily
                     font.pixelSize: 10
                 }
 
@@ -1355,8 +1383,8 @@ PanelWindow {
                     anchors.rightMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
                     text: !bar.ethernetDevice ? "Unavailable" : bar.ethernetConnected ? "Connected" : "Disconnected"
-                    color: bar.ethernetConnected ? Theme.text : Theme.sub
-                    font.family: Theme.fontFamily
+                    color: bar.ethernetConnected ? Apriell.Theme.text : Apriell.Theme.sub
+                    font.family: Apriell.Theme.fontFamily
                     font.pixelSize: 10
                 }
 
@@ -1376,8 +1404,8 @@ PanelWindow {
                     echoMode: TextInput.Password
                     text: bar.wifiPassword
                     onTextChanged: bar.wifiPassword = text
-                    color: Theme.text
-                    font.family: Theme.fontFamily
+                    color: Apriell.Theme.text
+                    font.family: Apriell.Theme.fontFamily
                     font.pixelSize: 11
                     leftPadding: 6
 
@@ -1396,13 +1424,13 @@ PanelWindow {
                 Rectangle {
                     width: 54
                     height: 28
-                    color: connectPassword.hovered ? Theme.hover : "transparent"
+                    color: connectPassword.hovered ? Apriell.Theme.hover : "transparent"
 
                     Text {
                         anchors.centerIn: parent
                         text: "Connect"
-                        color: Theme.text
-                        font.family: Theme.fontFamily
+                        color: Apriell.Theme.text
+                        font.family: Apriell.Theme.fontFamily
                         font.pixelSize: 10
                     }
 
@@ -1428,8 +1456,8 @@ PanelWindow {
                     Text {
                         anchors.centerIn: parent
                         text: "×"
-                        color: Theme.sub
-                        font.family: Theme.fontFamily
+                        color: Apriell.Theme.sub
+                        font.family: Apriell.Theme.fontFamily
                         font.pixelSize: 14
                     }
 
@@ -1458,8 +1486,8 @@ PanelWindow {
                 width: parent.width - 16
                 x: 8
                 text: bar.activeNetwork ? bar.activeNetwork.name + (bar.publicIp ? " · Public IP " + bar.publicIp : "") : bar.ethernetConnected ? "Ethernet · Connected" : "No internet connection"
-                color: Theme.sub
-                font.family: Theme.fontFamily
+                color: Apriell.Theme.sub
+                font.family: Apriell.Theme.fontFamily
                 font.pixelSize: 10
                 elide: Text.ElideRight
             }
@@ -1491,8 +1519,8 @@ PanelWindow {
                     x: 32
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Battery"
-                    color: Theme.text
-                    font.family: Theme.fontFamily
+                    color: Apriell.Theme.text
+                    font.family: Apriell.Theme.fontFamily
                     font.pixelSize: 12
                     font.weight: Font.DemiBold
                 }
@@ -1502,8 +1530,8 @@ PanelWindow {
                     anchors.rightMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
                     text: !bar.battery || !bar.battery.ready ? "" : bar.battery.state === UPowerDeviceState.FullyCharged ? "Fully charged" : bar.charging ? "Charging" : "On battery"
-                    color: Theme.sub
-                    font.family: Theme.fontFamily
+                    color: Apriell.Theme.sub
+                    font.family: Apriell.Theme.fontFamily
                     font.pixelSize: 10
                 }
 
@@ -1517,8 +1545,8 @@ PanelWindow {
                     x: 10
                     anchors.verticalCenter: parent.verticalCenter
                     text: bar.batteryHealthPercentage > 0 ? Math.round(bar.batteryHealthPercentage) + "%" : "n/a"
-                    color: Theme.text
-                    font.family: Theme.fontFamily
+                    color: Apriell.Theme.text
+                    font.family: Apriell.Theme.fontFamily
                     font.pixelSize: 28
                     font.weight: Font.Bold
                 }
@@ -1530,15 +1558,15 @@ PanelWindow {
 
                     Text {
                         text: "Battery health"
-                        color: Theme.sub
-                        font.family: Theme.fontFamily
+                        color: Apriell.Theme.sub
+                        font.family: Apriell.Theme.fontFamily
                         font.pixelSize: 11
                     }
 
                     Text {
                         text: bar.batteryHealthPercentage <= 0 ? "Not reported" : bar.batteryHealthPercentage >= 80 ? "Good" : bar.batteryHealthPercentage >= 60 ? "Fair" : "Replace soon"
-                        color: Theme.text
-                        font.family: Theme.fontFamily
+                        color: Apriell.Theme.text
+                        font.family: Apriell.Theme.fontFamily
                         font.pixelSize: 12
                     }
 
@@ -1555,7 +1583,7 @@ PanelWindow {
                 Rectangle {
                     width: parent.width * bar.batteryHealthPercentage / 100
                     height: parent.height
-                    color: Theme.hi
+                    color: Apriell.Theme.hi
                 }
 
             }
@@ -1578,8 +1606,8 @@ PanelWindow {
                         x: 10
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData[0]
-                        color: Theme.sub
-                        font.family: Theme.fontFamily
+                        color: Apriell.Theme.sub
+                        font.family: Apriell.Theme.fontFamily
                         font.pixelSize: 11
                     }
 
@@ -1588,8 +1616,8 @@ PanelWindow {
                         anchors.rightMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData[1]
-                        color: Theme.text
-                        font.family: Theme.fontFamily
+                        color: Apriell.Theme.text
+                        font.family: Apriell.Theme.fontFamily
                         font.pixelSize: 11
                     }
 
@@ -1625,21 +1653,21 @@ PanelWindow {
                     x: 4
                     width: parent.width - 8
                     height: 32
-                    color: powerItemHover.hovered && modelData[1] === "shutdown" ? Theme.hi : powerItemHover.hovered ? Theme.hover : "transparent"
+                    color: powerItemHover.hovered && modelData[1] === "shutdown" ? Apriell.Theme.hi : powerItemHover.hovered ? Apriell.Theme.hover : "transparent"
 
                     Icon {
                         x: 6
                         anchors.verticalCenter: parent.verticalCenter
                         name: modelData[2]
-                        stroke: powerItemHover.hovered && modelData[1] === "shutdown" ? Theme.solid : Theme.text
+                        stroke: powerItemHover.hovered && modelData[1] === "shutdown" ? Apriell.Theme.solid : Apriell.Theme.text
                     }
 
                     Text {
                         x: 30
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData[0]
-                        color: powerItemHover.hovered && modelData[1] === "shutdown" ? Theme.solid : Theme.text
-                        font.family: Theme.fontFamily
+                        color: powerItemHover.hovered && modelData[1] === "shutdown" ? Apriell.Theme.solid : Apriell.Theme.text
+                        font.family: Apriell.Theme.fontFamily
                         font.pixelSize: 12
                     }
 
@@ -1664,8 +1692,8 @@ PanelWindow {
             Text {
                 x: 10
                 text: bar.powerAction === "restart" ? "Restart?" : bar.powerAction === "logout" ? "Log out?" : "Shut down?"
-                color: Theme.text
-                font.family: Theme.fontFamily
+                color: Apriell.Theme.text
+                font.family: Apriell.Theme.fontFamily
                 font.pixelSize: 12
                 font.weight: Font.DemiBold
             }
@@ -1673,8 +1701,8 @@ PanelWindow {
             Text {
                 x: 10
                 text: "Unsaved work will be lost."
-                color: Theme.sub
-                font.family: Theme.fontFamily
+                color: Apriell.Theme.sub
+                font.family: Apriell.Theme.fontFamily
                 font.pixelSize: 10
             }
 
@@ -1684,13 +1712,13 @@ PanelWindow {
                 Rectangle {
                     width: 105
                     height: 30
-                    color: powerCancelHover.hovered ? Theme.hover : "transparent"
+                    color: powerCancelHover.hovered ? Apriell.Theme.hover : "transparent"
 
                     Text {
                         anchors.centerIn: parent
                         text: "Cancel"
-                        color: Theme.text
-                        font.family: Theme.fontFamily
+                        color: Apriell.Theme.text
+                        font.family: Apriell.Theme.fontFamily
                         font.pixelSize: 12
                     }
 
@@ -1707,13 +1735,13 @@ PanelWindow {
                 Rectangle {
                     width: 105
                     height: 30
-                    color: confirm.hovered ? Theme.hi : "transparent"
+                    color: confirm.hovered ? Apriell.Theme.hi : "transparent"
 
                     Text {
                         anchors.centerIn: parent
                         text: "Confirm"
-                        color: confirm.hovered ? Theme.solid : Theme.text
-                        font.family: Theme.fontFamily
+                        color: confirm.hovered ? Apriell.Theme.solid : Apriell.Theme.text
+                        font.family: Apriell.Theme.fontFamily
                         font.pixelSize: 12
                     }
 
@@ -1761,8 +1789,8 @@ PanelWindow {
                         x: 12
                         anchors.verticalCenter: parent.verticalCenter
                         text: new Date(bar.year, bar.month, 1).toLocaleDateString(Qt.locale("en_GB"), "MMMM yyyy")
-                        color: Theme.text
-                        font.family: Theme.fontFamily
+                        color: Apriell.Theme.text
+                        font.family: Apriell.Theme.fontFamily
                         font.pixelSize: 12
                         font.weight: Font.DemiBold
                     }
@@ -1771,13 +1799,13 @@ PanelWindow {
                         x: 208
                         width: 48
                         height: 24
-                        color: today.hovered ? Theme.hover : "transparent"
+                        color: today.hovered ? Apriell.Theme.hover : "transparent"
 
                         Text {
                             anchors.centerIn: parent
                             text: "Today"
-                            color: Theme.text
-                            font.family: Theme.fontFamily
+                            color: Apriell.Theme.text
+                            font.family: Apriell.Theme.fontFamily
                             font.pixelSize: 10
                         }
 
@@ -1800,7 +1828,7 @@ PanelWindow {
                         x: 262
                         width: 24
                         height: 24
-                        color: previousMonth.hovered ? Theme.hover : "transparent"
+                        color: previousMonth.hovered ? Apriell.Theme.hover : "transparent"
 
                         Icon {
                             anchors.centerIn: parent
@@ -1827,7 +1855,7 @@ PanelWindow {
                         x: 290
                         width: 24
                         height: 24
-                        color: nextMonth.hovered ? Theme.hover : "transparent"
+                        color: nextMonth.hovered ? Apriell.Theme.hover : "transparent"
 
                         Icon {
                             anchors.centerIn: parent
@@ -1861,7 +1889,7 @@ PanelWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 6
                         height: 6
-                        color: Theme.hi
+                        color: Apriell.Theme.hi
 
                         SequentialAnimation on opacity {
                             loops: Animation.Infinite
@@ -1884,9 +1912,9 @@ PanelWindow {
                         x: 24
                         width: 254
                         anchors.verticalCenter: parent.verticalCenter
-                        text: CalendarData.syncing ? "Google Calendar · syncing…" : "Google Calendar · synced " + Math.max(0, Math.floor((clock.date - bar.lastSync) / 1000)) + "s ago"
-                        color: Theme.sub
-                        font.family: Theme.fontFamily
+                        text: Apriell.CalendarData.syncing ? "Google Calendar · syncing…" : "Google Calendar · synced " + Math.max(0, Math.floor((clock.date - bar.lastSync) / 1000)) + "s ago"
+                        color: Apriell.Theme.sub
+                        font.family: Apriell.Theme.fontFamily
                         font.pixelSize: 10
                         elide: Text.ElideRight
                     }
@@ -1895,13 +1923,13 @@ PanelWindow {
                         x: 286
                         width: 42
                         height: 24
-                        color: syncCalendar.hovered ? Theme.hover : "transparent"
+                        color: syncCalendar.hovered ? Apriell.Theme.hover : "transparent"
 
                         Text {
                             anchors.centerIn: parent
                             text: "Sync"
-                            color: Theme.text
-                            font.family: Theme.fontFamily
+                            color: Apriell.Theme.text
+                            font.family: Apriell.Theme.fontFamily
                             font.pixelSize: 10
                         }
 
@@ -1911,7 +1939,7 @@ PanelWindow {
 
                         TapHandler {
                             onTapped: {
-                                CalendarData.sync();
+                                Apriell.CalendarData.sync();
                             }
                         }
 
@@ -1933,8 +1961,8 @@ PanelWindow {
                             required property string modelData
 
                             text: modelData
-                            color: modelData === "Su" ? Theme.red : Theme.sub
-                            font.family: Theme.fontFamily
+                            color: modelData === "Su" ? Apriell.Theme.red : Apriell.Theme.sub
+                            font.family: Apriell.Theme.fontFamily
                             font.pixelSize: 10
                             horizontalAlignment: Text.AlignHCenter
                             Layout.fillWidth: true
@@ -1955,15 +1983,15 @@ PanelWindow {
 
                             Layout.fillWidth: true
                             Layout.preferredHeight: 30
-                            color: isToday ? Theme.hi : calendarDayHover.hovered ? Theme.hover : "transparent"
+                            color: isToday ? Apriell.Theme.hi : calendarDayHover.hovered ? Apriell.Theme.hover : "transparent"
                             border.width: key === bar.selectedDay && !isToday ? 1 : 0
-                            border.color: Theme.hi
+                            border.color: Apriell.Theme.hi
 
                             Text {
                                 anchors.centerIn: parent
                                 text: parent.key ? parent.day : ""
-                                color: parent.isToday ? Theme.solid : (index % 7 === 6 || !!bar.holidays[parent.key] ? Theme.red : Theme.text)
-                                font.family: Theme.fontFamily
+                                color: parent.isToday ? Apriell.Theme.solid : (index % 7 === 6 || !!bar.holidays[parent.key] ? Apriell.Theme.red : Apriell.Theme.text)
+                                font.family: Apriell.Theme.fontFamily
                                 font.pixelSize: 12
                                 font.weight: parent.isToday ? Font.Bold : Font.Normal
                             }
@@ -1975,7 +2003,7 @@ PanelWindow {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 anchors.bottom: parent.bottom
                                 anchors.bottomMargin: 3
-                                color: parent.isToday ? Theme.solid : Theme.text
+                                color: parent.isToday ? Apriell.Theme.solid : Apriell.Theme.text
                             }
 
                             HoverHandler {
@@ -1999,15 +2027,15 @@ PanelWindow {
                 Rectangle {
                     width: parent.width
                     height: 1
-                    color: Theme.border
+                    color: Apriell.Theme.border
                 }
 
                 Text {
                     x: 10
                     height: 24
                     text: new Date(bar.selectedDay + "T00:00:00").toLocaleDateString(Qt.locale("en_GB"), "dddd d MMMM").toUpperCase()
-                    color: Theme.sub
-                    font.family: Theme.fontFamily
+                    color: Apriell.Theme.sub
+                    font.family: Apriell.Theme.fontFamily
                     font.pixelSize: 10
                     font.letterSpacing: 0.5
                 }
@@ -2015,7 +2043,7 @@ PanelWindow {
                 Repeater {
                     model: bar.selectedItems()
 
-                    delegate: EventRow {
+                    delegate: Topbar.EventRow {
                         required property var modelData
 
                         event: modelData
@@ -2028,23 +2056,23 @@ PanelWindow {
                     visible: bar.selectedItems().length === 0
                     x: 10
                     text: "Nothing scheduled"
-                    color: Theme.sub
-                    font.family: Theme.fontFamily
+                    color: Apriell.Theme.sub
+                    font.family: Apriell.Theme.fontFamily
                     font.pixelSize: 11
                 }
 
                 Rectangle {
                     width: parent.width
                     height: 1
-                    color: Theme.border
+                    color: Apriell.Theme.border
                 }
 
                 Text {
                     x: 10
                     height: 24
                     text: "UPCOMING"
-                    color: Theme.sub
-                    font.family: Theme.fontFamily
+                    color: Apriell.Theme.sub
+                    font.family: Apriell.Theme.fontFamily
                     font.pixelSize: 10
                     font.letterSpacing: 0.5
                 }
@@ -2052,7 +2080,7 @@ PanelWindow {
                 Repeater {
                     model: bar.allDayEvents()
 
-                    delegate: EventRow {
+                    delegate: Topbar.EventRow {
                         required property var modelData
 
                         event: modelData
@@ -2066,23 +2094,23 @@ PanelWindow {
                     visible: bar.allDayEvents().length === 0
                     x: 10
                     text: "Nothing coming up"
-                    color: Theme.sub
-                    font.family: Theme.fontFamily
+                    color: Apriell.Theme.sub
+                    font.family: Apriell.Theme.fontFamily
                     font.pixelSize: 11
                 }
 
                 Rectangle {
                     width: parent.width
                     height: 1
-                    color: Theme.border
+                    color: Apriell.Theme.border
                 }
 
                 Text {
                     x: 10
                     height: 24
                     text: "ADD EVENT (MANUAL)"
-                    color: Theme.sub
-                    font.family: Theme.fontFamily
+                    color: Apriell.Theme.sub
+                    font.family: Apriell.Theme.fontFamily
                     font.pixelSize: 10
                     font.letterSpacing: 0.5
                 }
@@ -2099,8 +2127,8 @@ PanelWindow {
 
                         width: parent.width
                         height: 28
-                        color: Theme.text
-                        font.family: Theme.fontFamily
+                        color: Apriell.Theme.text
+                        font.family: Apriell.Theme.fontFamily
                         font.pixelSize: 12
                         verticalAlignment: TextInput.AlignTop
                         topPadding: 6
@@ -2117,7 +2145,7 @@ PanelWindow {
                             x: 8
                             anchors.verticalCenter: parent.verticalCenter
                             text: eventTitle.placeholder
-                            color: Theme.sub
+                            color: Apriell.Theme.sub
                             font: eventTitle.font
                         }
 
@@ -2138,8 +2166,8 @@ PanelWindow {
                             width: 184
                             height: 28
                             text: bar.selectedDay
-                            color: Theme.text
-                            font.family: Theme.fontFamily
+                            color: Apriell.Theme.text
+                            font.family: Apriell.Theme.fontFamily
                             font.pixelSize: 11
                             verticalAlignment: TextInput.AlignTop
                             topPadding: 6
@@ -2163,8 +2191,8 @@ PanelWindow {
                             width: 130
                             height: 28
                             text: "09:00"
-                            color: Theme.text
-                            font.family: Theme.fontFamily
+                            color: Apriell.Theme.text
+                            font.family: Apriell.Theme.fontFamily
                             font.pixelSize: 11
                             verticalAlignment: TextInput.AlignTop
                             topPadding: 6
@@ -2187,13 +2215,13 @@ PanelWindow {
                     Rectangle {
                         width: parent.width
                         height: 28
-                        color: add.hovered ? Theme.hover : Theme.hi
+                        color: add.hovered ? Apriell.Theme.hover : Apriell.Theme.hi
 
                         Text {
                             anchors.centerIn: parent
                             text: "Add event"
-                            color: Theme.solid
-                            font.family: Theme.fontFamily
+                            color: Apriell.Theme.solid
+                            font.family: Apriell.Theme.fontFamily
                             font.pixelSize: 12
                             font.weight: Font.Bold
                         }
@@ -2226,29 +2254,29 @@ PanelWindow {
 
     Connections {
         function onCurrentChanged() {
-            if (PanelController.current !== bar.scope + "win")
+            if (Apriell.PanelController.current !== bar.scope + "win")
                 bar.confirmKill = false;
 
-            if (PanelController.current !== bar.scope + "pwr")
+            if (Apriell.PanelController.current !== bar.scope + "pwr")
                 bar.powerAction = "";
 
-            if (PanelController.current !== bar.scope + "bt" && bar.adapter) {
+            if (Apriell.PanelController.current !== bar.scope + "bt" && bar.adapter) {
                 bar.adapter.discovering = false;
                 scanBtStop.stop();
             }
-            if (PanelController.current !== bar.scope + "net" && bar.wifiDevice) {
+            if (Apriell.PanelController.current !== bar.scope + "net" && bar.wifiDevice) {
                 bar.wifiDevice.scannerEnabled = false;
                 scanWifiStop.stop();
             }
         }
 
-        target: PanelController
+        target: Apriell.PanelController
     }
 
     Shortcut {
         sequence: "Escape"
         context: Qt.ApplicationShortcut
-        onActivated: PanelController.closeNow()
+        onActivated: Apriell.PanelController.closeNow()
     }
 
 }

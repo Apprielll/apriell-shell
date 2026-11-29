@@ -1,4 +1,5 @@
 import QtQuick
+import "../.." as Apriell
 
 Item {
     id: row
@@ -34,8 +35,8 @@ Item {
             width: 50
             anchors.verticalCenter: parent.verticalCenter
             text: row.upcoming ? new Date(row.event.start).toLocaleDateString(Qt.locale("en_GB"), "d MMM") : row.event.allDay ? "All day" : Qt.formatDateTime(new Date(row.event.start), "HH:mm")
-            color: row.holiday ? Theme.red : Theme.sub
-            font.family: Theme.fontFamily
+            color: row.holiday ? Apriell.Theme.red : Apriell.Theme.sub
+            font.family: Apriell.Theme.fontFamily
             font.pixelSize: 10
             elide: Text.ElideRight
         }
@@ -44,8 +45,8 @@ Item {
             width: row.event.kind === "manual" ? 175 : 190
             anchors.verticalCenter: parent.verticalCenter
             text: (row.upcoming && !row.event.allDay ? Qt.formatDateTime(new Date(row.event.start), "HH:mm") + " " : "") + row.event.title
-            color: row.holiday ? Theme.red : Theme.text
-            font.family: Theme.fontFamily
+            color: row.holiday ? Apriell.Theme.red : Apriell.Theme.text
+            font.family: Apriell.Theme.fontFamily
             font.pixelSize: 11
             font.weight: row.live ? Font.Bold : Font.Normal
             elide: Text.ElideRight
@@ -54,8 +55,8 @@ Item {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: row.live ? "NOW" : row.upcoming ? row.countdown() : row.event.kind === "manual" ? "manual" : ""
-            color: row.live ? Theme.solid : Theme.sub
-            font.family: Theme.fontFamily
+            color: row.live ? Apriell.Theme.solid : Apriell.Theme.sub
+            font.family: Apriell.Theme.fontFamily
             font.pixelSize: row.live ? 9 : 10
             font.weight: row.live ? Font.Bold : Font.Normal
             visible: text.length > 0
@@ -65,13 +66,13 @@ Item {
             visible: row.event.kind === "manual"
             width: 18
             height: 20
-            color: hover.hovered ? Theme.hi : "transparent"
+            color: hover.hovered ? Apriell.Theme.hi : "transparent"
 
             Text {
                 anchors.centerIn: parent
                 text: "×"
-                color: hover.hovered ? Theme.solid : Theme.sub
-                font.family: Theme.fontFamily
+                color: hover.hovered ? Apriell.Theme.solid : Apriell.Theme.sub
+                font.family: Apriell.Theme.fontFamily
                 font.pixelSize: 14
             }
 

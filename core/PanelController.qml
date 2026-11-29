@@ -28,7 +28,7 @@ Singleton {
     Timer {
         id: closer
 
-        interval: 350
+        interval: 200
         onTriggered: root.current = ""
     }
 
