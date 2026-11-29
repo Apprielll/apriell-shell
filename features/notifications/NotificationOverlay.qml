@@ -239,6 +239,8 @@ PanelWindow {
                     id: toast
                     required property var modelData
                     property bool entered: false
+                    property bool hovered: false
+                    property int remaining: modelData.remaining
                     width: toastColumn.width
                     height: modelData.closing ? implicitHeight : card.implicitHeight
                     implicitHeight: card.implicitHeight
@@ -412,22 +414,14 @@ PanelWindow {
                             height: 2
                             color: "transparent"
                             Rectangle {
-                                width: toast.modelData.timeout > 0 ? parent.width * Math.max(0, toast.modelData.remaining / toast.modelData.timeout) : 0
+                                width: toast.modelData.timeout > 0 ? parent.width * Math.max(0, toast.remaining / toast.modelData.timeout) : 0
                                 height: parent.height
                                 color: toast.modelData.urgency === 2 ? Apriell.Theme.solid : Apriell.Theme.hi
                             }
                         }
 
                         HoverHandler {
-                            onHoveredChanged: {
-                                const changed = Object.assign({}, toast.modelData, { hovered });
-                                const next = Apriell.Notifications.toasts.slice();
-                                const index = next.findIndex((item) => item.id === changed.id);
-                                if (index >= 0) {
-                                    next[index] = changed;
-                                    Apriell.Notifications.toasts = next;
-                                }
-                            }
+                            onHoveredChanged: toast.hovered = hovered
                         }
 
                         MouseArea {
@@ -448,6 +442,19 @@ PanelWindow {
                             }
                         }
 
+                    }
+
+                    Timer {
+                        interval: 100
+                        repeat: true
+                        running: toast.modelData.timeout > 0 && !toast.modelData.closing
+                        onTriggered: {
+                            if (toast.hovered)
+                                return;
+                            toast.remaining -= interval;
+                            if (toast.remaining <= 0)
+                                Apriell.Notifications.closeToast(toast.modelData, "expire");
+                        }
                     }
 
                     Timer {

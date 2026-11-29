@@ -181,26 +181,6 @@ Singleton {
         }
     }
 
-    Timer {
-        interval: 100
-        repeat: true
-        running: true
-        onTriggered: {
-            let changed = false;
-            const next = root.toasts.slice();
-            next.forEach((item) => {
-                if (item.timeout <= 0 || item.hovered || item.closing)
-                    return;
-                item.remaining -= 100;
-                changed = true;
-                if (item.remaining <= 0)
-                    root.closeToast(item, "expire");
-            });
-            if (changed)
-                root.toasts = next;
-        }
-    }
-
     Connections {
         target: Apriell.PanelController
         function onCurrentChanged() {
