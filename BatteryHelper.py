@@ -36,12 +36,11 @@ def main():
                 pass
 
         print(json.dumps({
-            "cycleCount": read_value(os.path.join(battery, "cycle_count")),
             "designCapacity": design_capacity,
         }))
         return
 
-    print(json.dumps({"cycleCount": "", "designCapacity": ""}))
+    print(json.dumps({"designCapacity": ""}))
 
 
 if __name__ == "__main__":

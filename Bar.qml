@@ -18,6 +18,10 @@ PanelWindow {
     readonly property var wifiDevice: Networking.devices.values.find((d) => {
         return d.type === DeviceType.Wifi;
     })
+    readonly property var ethernetDevice: Networking.devices.values.find((d) => {
+        return d.type === DeviceType.Wired;
+    })
+    readonly property bool ethernetConnected: !!ethernetDevice && ethernetDevice.connected
     readonly property var activeNetwork: wifiDevice ? wifiDevice.networks.values.find((n) => {
         return n.connected;
     }) : null
@@ -29,15 +33,13 @@ PanelWindow {
     property int windowPid: 0
     property var pendingWifi: null
     property string wifiPassword: ""
-    property string cycleCount: ""
     property string designCapacity: ""
-    readonly property var batteryRows: {
-        const rows = [["Charge", batteryLevel + "%"], [charging ? "Time to full" : "Time remaining", duration(battery && battery.ready ? charging ? battery.timeToFull : battery.timeToEmpty : 0)], ["Full capacity", battery && battery.ready && battery.energyCapacity > 0 ? battery.energyCapacity.toFixed(1) + (designCapacity ? " / " + designCapacity : "") + " Wh" : "n/a"]];
-        if (cycleCount)
-            rows.push(["Cycle count", cycleCount]);
-
-        return rows;
+    readonly property real batteryHealthPercentage: {
+        const fullCapacity = battery && battery.ready ? battery.energyCapacity : 0;
+        const design = Number(designCapacity);
+        return fullCapacity > 0 && design > 0 ? Math.max(0, Math.min(100, fullCapacity / design * 100)) : 0;
     }
+    readonly property var batteryRows: [["Charge", batteryLevel + "%"], [charging ? "Time to full" : "Time remaining", duration(battery && battery.ready ? charging ? battery.timeToFull : battery.timeToEmpty : 0)], ["Full capacity", battery && battery.ready && battery.energyCapacity > 0 ? battery.energyCapacity.toFixed(1) + (designCapacity ? " / " + designCapacity : "") + " Wh" : "n/a"]]
     readonly property var events: CalendarData.events
     readonly property var manualEvents: CalendarData.manualEvents
     property string selectedDay: dateKey(new Date())
@@ -279,7 +281,6 @@ PanelWindow {
             onStreamFinished: {
                 try {
                     const info = JSON.parse(this.text.trim());
-                    bar.cycleCount = info.cycleCount || "";
                     bar.designCapacity = info.designCapacity || "";
                 } catch (error) {
                     console.warn("topbar: invalid battery metadata", error);
@@ -515,28 +516,47 @@ PanelWindow {
 
             }
 
-            Rectangle {
-                visible: bar.adapter && bar.adapter.devices.values.some((d) => {
-                    return d.connected;
-                })
-                width: 3
-                height: 3
-                radius: 1.5
-                color: Theme.text
-            }
+            Row {
+                spacing: 2
 
-            Icon {
-                name: "bluetooth"
-            }
+                Item {
+                    visible: bar.adapter && bar.adapter.devices.values.some((d) => {
+                        return d.connected;
+                    })
+                    width: visible ? 3 : 0
+                    height: 14
 
-            Rectangle {
-                visible: bar.adapter && bar.adapter.devices.values.some((d) => {
-                    return d.connected;
-                })
-                width: 3
-                height: 3
-                radius: 1.5
-                color: Theme.text
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 3
+                        height: 3
+                        radius: 1.5
+                        color: Theme.text
+                    }
+
+                }
+
+                Icon {
+                    name: "bluetooth"
+                }
+
+                Item {
+                    visible: bar.adapter && bar.adapter.devices.values.some((d) => {
+                        return d.connected;
+                    })
+                    width: visible ? 3 : 0
+                    height: 14
+
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 3
+                        height: 3
+                        radius: 1.5
+                        color: Theme.text
+                    }
+
+                }
+
             }
 
             Text {
@@ -996,7 +1016,7 @@ PanelWindow {
                 wrapMode: Text.Wrap
             }
 
-            Row {
+            Item {
                 visible: bar.adapter && bar.adapter.enabled
                 width: parent.width
                 height: 26
@@ -1012,9 +1032,16 @@ PanelWindow {
                 }
 
                 Rectangle {
-                    x: 236
+                    anchors.right: parent.right
+                    anchors.rightMargin: 6
+                    anchors.verticalCenter: parent.verticalCenter
                     width: 26
                     height: 24
+                    color: bluetoothRefreshHover.hovered ? Theme.hover : "transparent"
+
+                    HoverHandler {
+                        id: bluetoothRefreshHover
+                    }
 
                     Icon {
                         anchors.centerIn: parent
@@ -1181,7 +1208,7 @@ PanelWindow {
                 wrapMode: Text.Wrap
             }
 
-            Row {
+            Item {
                 visible: Networking.wifiEnabled
                 width: parent.width
                 height: 26
@@ -1197,9 +1224,16 @@ PanelWindow {
                 }
 
                 Rectangle {
-                    x: 236
+                    anchors.right: parent.right
+                    anchors.rightMargin: 6
+                    anchors.verticalCenter: parent.verticalCenter
                     width: 26
                     height: 24
+                    color: wifiRefreshHover.hovered ? Theme.hover : "transparent"
+
+                    HoverHandler {
+                        id: wifiRefreshHover
+                    }
 
                     Icon {
                         anchors.centerIn: parent
@@ -1292,6 +1326,38 @@ PanelWindow {
                         target: modelData
                     }
 
+                }
+
+            }
+
+            Item {
+                width: parent.width
+                height: 26
+
+                Rectangle {
+                    x: 10
+                    width: parent.width - 20
+                    height: 1
+                    color: Qt.rgba(1, 1, 1, 0.1)
+                }
+
+                Text {
+                    x: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Ethernet"
+                    color: Theme.sub
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 10
+                }
+
+                Text {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: !bar.ethernetDevice ? "Unavailable" : bar.ethernetConnected ? "Connected" : "Disconnected"
+                    color: bar.ethernetConnected ? Theme.text : Theme.sub
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 10
                 }
 
             }
@@ -1391,7 +1457,7 @@ PanelWindow {
             Text {
                 width: parent.width - 16
                 x: 8
-                text: bar.activeNetwork ? bar.activeNetwork.name + (bar.publicIp ? " · Public IP " + bar.publicIp : "") : "No internet connection"
+                text: bar.activeNetwork ? bar.activeNetwork.name + (bar.publicIp ? " · Public IP " + bar.publicIp : "") : bar.ethernetConnected ? "Ethernet · Connected" : "No internet connection"
                 color: Theme.sub
                 font.family: Theme.fontFamily
                 font.pixelSize: 10
@@ -1450,7 +1516,7 @@ PanelWindow {
                 Text {
                     x: 10
                     anchors.verticalCenter: parent.verticalCenter
-                    text: bar.battery && bar.battery.ready && bar.battery.healthSupported ? Math.round(bar.battery.healthPercentage) + "%" : "n/a"
+                    text: bar.batteryHealthPercentage > 0 ? Math.round(bar.batteryHealthPercentage) + "%" : "n/a"
                     color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: 28
@@ -1470,7 +1536,7 @@ PanelWindow {
                     }
 
                     Text {
-                        text: !bar.battery || !bar.battery.ready || !bar.battery.healthSupported ? "Not reported" : bar.battery.healthPercentage >= 80 ? "Good" : bar.battery.healthPercentage >= 60 ? "Fair" : "Replace soon"
+                        text: bar.batteryHealthPercentage <= 0 ? "Not reported" : bar.batteryHealthPercentage >= 80 ? "Good" : bar.batteryHealthPercentage >= 60 ? "Fair" : "Replace soon"
                         color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
@@ -1487,7 +1553,7 @@ PanelWindow {
                 color: Qt.rgba(1, 1, 1, 0.12)
 
                 Rectangle {
-                    width: parent.width * (bar.battery && bar.battery.ready && bar.battery.healthSupported ? bar.battery.healthPercentage / 100 : 0)
+                    width: parent.width * bar.batteryHealthPercentage / 100
                     height: parent.height
                     color: Theme.hi
                 }

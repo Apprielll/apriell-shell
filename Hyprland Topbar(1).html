@@ -191,6 +191,7 @@ function tick(){const d=new Date();$('clock').innerHTML=ic('cal')+d.toLocaleDate
 tick();setInterval(tick,1000);
 
 let bt=2,wifi=2;
+var ethernetConnected=false;
 var btOn=true,wfOn=true,scB=false,scW=false,hk='',hT;
 var BD=[{n:'WH-1000XM5',t:'Headphones',c:true,b:82},{n:'Keychron K3',t:'Keyboard'},{n:'MX Master 3S',t:'Mouse'},{n:'Pixel 8',t:'Phone'},{n:'JBL Flip 6',t:'Speaker'}];
 var WN=[{n:'Home-5G',s:86,l:1,c:true},{n:'Home-2.4G',s:62,l:1},{n:'Kopi Guest',s:48,l:0},{n:'Indihome-A1B2',s:35,l:1},{n:'Neighbour_5G',s:22,l:1}];
@@ -200,23 +201,23 @@ function pwrHTML(){
  if(PW.done)return `<div class='hmsg' style='border:0'>${L[PW.done][0]}… (demo)</div>`;
  if(PW.sel)return `<div class='hr'><span class='ht'>${ic(L[PW.sel][1])}${L[PW.sel][0]}?</span></div><div class='hmsg' style='padding-top:0;border:0'>Unsaved work will be lost.</div><div class='row' style='padding:0 6px 6px'><button class='mi sq' data-a='pc'>Cancel</button><button class='mi sq danger' data-a='pk'>Confirm</button></div>`;
  return `<div class='hl' style='padding:4px'>`+Object.keys(L).map(k=>`<button class='it${k=='sd'?' dg':''}' data-a='ps' data-k='${k}'><span class='ck'>${ic(L[k][1])}</span><span class='nm'>${L[k][0]}</span></button>`).join('')+`</div>`}
-var BAT={lvl:78,chg:true,health:91,full:'49.1',design:'54.0',cyc:214};
+var BAT={lvl:78,chg:true,health:91,full:'49.1',design:'54.0'};
 function batIcon(){return `<svg class='i' viewBox='0 0 24 24'><rect x='2' y='7' width='18' height='10'/><path d='M22 11v2'/><rect x='4' y='9' width='${(BAT.lvl/100*14).toFixed(1)}' height='6' fill='currentColor' stroke='none'/>${BAT.chg?`<path d='M13 7.5l-4.5 5.5h3l-1 3.5 4.5-5.5h-3z' fill='#fff' stroke='#0a0a0a' stroke-width='1.4' stroke-linejoin='round' paint-order='stroke'/>`:''}</svg>`}
 function batHTML(){
  var h=BAT.health,tag=h>=80?'Good':h>=60?'Fair':'Replace soon',full=BAT.lvl>=100&&BAT.chg,st=full?'Fully charged':BAT.chg?'Charging':'On battery',mins=BAT.chg?Math.round((100-BAT.lvl)*1.1):Math.round(BAT.lvl*3.2),tm=full?'—':(mins>=60?Math.floor(mins/60)+'h '+(mins%60)+'m':mins+' min');
- return `<div class='hr'><span class='ht'>${batIcon()}Battery</span><span class='bd'>${st}</span></div><div class='bh'><div class='bn'>${h}<small>%</small></div><div class='bl'>Battery health<br><b>${tag}</b></div></div><div class='bb'><i style='width:${h}%'></i></div><div class='br'><span>Charge</span><b>${BAT.lvl}%</b></div><div class='br'><span>${BAT.chg?'Time to full':'Time remaining'}</span><b>${tm}</b></div><div class='br'><span>Full capacity</span><b>${BAT.full} / ${BAT.design} Wh</b></div><div class='br'><span>Cycle count</span><b>${BAT.cyc}</b></div><div class='hf'>Click to ${BAT.chg?'unplug':'plug in'} the charger (demo)</div>`}
+ return `<div class='hr'><span class='ht'>${batIcon()}Battery</span><span class='bd'>${st}</span></div><div class='bh'><div class='bn'>${h}<small>%</small></div><div class='bl'>Battery health<br><b>${tag}</b></div></div><div class='bb'><i style='width:${h}%'></i></div><div class='br'><span>Charge</span><b>${BAT.lvl}%</b></div><div class='br'><span>${BAT.chg?'Time to full':'Time remaining'}</span><b>${tm}</b></div><div class='br'><span>Full capacity</span><b>${BAT.full} / ${BAT.design} Wh</b></div><div class='hf'>Click to ${BAT.chg?'unplug':'plug in'} the charger (demo)</div>`}
 $('bat').onclick=()=>{BAT.chg=!BAT.chg;render();buildHP()};
 setInterval(()=>{BAT.lvl=Math.max(1,Math.min(100,BAT.lvl+(BAT.chg?1:-1)));render();buildHP()},5000);
 var hp=$('hp');
 function hpHTML(k){if(k=='bat')return batHTML();if(k=='pwr')return pwrHTML();
  var b=k=='bt',on=b?btOn:wfOn,L=b?BD:WN,sc=b?scB:scW;
  var h=`<div class='hr'><span class='ht'>${ic(b?'bt':'wifi')}${b?'Bluetooth':'Wi-Fi'}</span><button class='sw${on?' on':''}' data-a='pw'><i></i></button></div>`;
- if(!on)return h+`<div class='hmsg'>Turn on ${b?'Bluetooth to see nearby devices':'Wi-Fi to see available networks'}</div>`;
+ if(!on)return h+`<div class='hmsg'>Turn on ${b?'Bluetooth to see nearby devices':'Wi-Fi to see available networks'}</div>`+(b?'':`<div class='br'><span>Ethernet</span><b>${ethernetConnected?'Connected':'Disconnected'}</b></div>`);
  h+=`<div class='hs'><span>${sc?'Scanning…':(b?'Nearby devices':'Available networks')}</span><button class='cb rf${sc?' spin':''}' data-a='scan'>${ic('refresh')}</button></div><div class='hl'>`;
  L.forEach((d,i)=>{const meta=d.p?'Connecting…':b?(d.c?'Connected'+(d.b?' · '+d.b+'%':''):d.t):(d.l?ic('lock'):'')+d.s+'%';
   h+=`<button class='it${d.c?' cn':''}' data-a='c' data-i='${i}'><span class='ck'>${d.c?ic('check'):''}</span><span class='nm'>${esc(d.n)}</span><span class='md'>${meta}</span></button>`});
  var cn=L.filter(d=>d.c);
- return h+`</div><div class='hf'>${b?(cn.length?cn.length+' device'+(cn.length>1?'s':'')+' connected':'No device connected'):(cn.length?esc(cn[0].n)+' · Public IP 203.0.113.42':'No internet connection')}</div>`}
+ return h+`</div>`+(b?'':`<div class='br'><span>Ethernet</span><b>${ethernetConnected?'Connected':'Disconnected'}</b></div>`)+`<div class='hf'>${b?(cn.length?cn.length+' device'+(cn.length>1?'s':'')+' connected':'No device connected'):(cn.length?esc(cn[0].n)+' · Public IP 203.0.113.42':ethernetConnected?'Ethernet · Connected':'No internet connection')}</div>`}
 function buildHP(){if(hk)hp.innerHTML=hpHTML(hk)}
 function posHP(){const r=$(hk).getBoundingClientRect();hp.style.top=(r.bottom+6)+'px';hp.style.left=Math.max(6,Math.min(innerWidth-hp.offsetWidth-6,r.right-hp.offsetWidth))+'px'}
 function openHP(k){clearTimeout(hT);closeCal();closeMenu();hk=k;hp.style.width=k=='pwr'?'210px':'';buildHP();posHP();hp.classList.add('show')}
