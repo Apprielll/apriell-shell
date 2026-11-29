@@ -358,6 +358,20 @@ PanelWindow {
         }
 
         Rectangle {
+            width: 24
+            height: 24
+            color: launcherHover.hovered ? Apriell.Theme.hover : "transparent"
+
+            Icon {
+                anchors.centerIn: parent
+                name: "grid"
+            }
+
+            HoverHandler { id: launcherHover }
+            TapHandler { onTapped: Apriell.Launcher.toggle(bar.modelData.name) }
+        }
+
+        Rectangle {
             width: 132
             height: 24
             color: Apriell.Theme.pill

@@ -13,4 +13,8 @@ Scope {
     Apriell.NotificationOverlay {
         modelData: root.modelData
     }
+
+    Apriell.AppDrawer {
+        modelData: root.modelData
+    }
 }

@@ -27,7 +27,12 @@ Canvas {
             c.arc(x, y, r, 0, Math.PI * 2);
             c.stroke();
         };
-        if (name === "bell") {
+        if (name === "grid") {
+            c.strokeRect(1, 1, 5, 5);
+            c.strokeRect(8, 1, 5, 5);
+            c.strokeRect(1, 8, 5, 5);
+            c.strokeRect(8, 8, 5, 5);
+        } else if (name === "bell") {
             c.beginPath();
             c.arc(7, 5.5, 4.2, Math.PI, 0);
             c.lineTo(11.2, 9.5);
