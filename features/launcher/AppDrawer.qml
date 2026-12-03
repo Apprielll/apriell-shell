@@ -89,6 +89,7 @@ PanelWindow {
     }
 
     function open() {
+        searchField.text = "";
         query = "";
         selectedIndex = 0;
         refreshResults();
