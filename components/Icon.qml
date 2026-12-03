@@ -111,6 +111,44 @@ Canvas {
             c.closePath();
             c.fillStyle = root.stroke;
             c.fill();
+        } else if (name === "volume") {
+            c.beginPath();
+            c.moveTo(1.5, 5);
+            c.lineTo(4, 5);
+            c.lineTo(8, 2);
+            c.lineTo(8, 12);
+            c.lineTo(4, 9);
+            c.lineTo(1.5, 9);
+            c.closePath();
+            c.stroke();
+            c.beginPath();
+            c.arc(7, 7, 4, -Math.PI / 3, Math.PI / 3);
+            c.stroke();
+            c.beginPath();
+            c.arc(7, 7, 6, -Math.PI / 3, Math.PI / 3);
+            c.stroke();
+        } else if (name === "volumeMuted") {
+            c.beginPath();
+            c.moveTo(1.5, 5);
+            c.lineTo(4, 5);
+            c.lineTo(8, 2);
+            c.lineTo(8, 12);
+            c.lineTo(4, 9);
+            c.lineTo(1.5, 9);
+            c.closePath();
+            c.stroke();
+            line(10, 5, 13, 9);
+            line(13, 5, 10, 9);
+        } else if (name === "sun") {
+            circle(7, 7, 3.2);
+            line(7, 0.7, 7, 2.1);
+            line(7, 11.9, 7, 13.3);
+            line(0.7, 7, 2.1, 7);
+            line(11.9, 7, 13.3, 7);
+            line(2.5, 2.5, 3.5, 3.5);
+            line(10.5, 10.5, 11.5, 11.5);
+            line(2.5, 11.5, 3.5, 10.5);
+            line(10.5, 3.5, 11.5, 2.5);
         }
     }
     onStrokeChanged: requestPaint()

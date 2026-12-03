@@ -4,7 +4,7 @@
 
 ## 1. Overview
 
-This document describes two features of the interactive mockup `Apriell_Shell_Demo.html`: the app drawer (launcher, sections 1 to 10) and the volume and brightness OSD (sections 11 to 17). It covers how every part behaves, and what the Linux system must provide before a real Quickshell build can reproduce that behavior.
+This document describes two features of the interactive mockup `Apriell Shell Demo.html`: the app drawer (launcher, sections 1 to 10) and the volume and brightness OSD (sections 11 to 17). It covers how every part behaves, and what the Linux system must provide before a real Quickshell build can reproduce that behavior.
 
 The app drawer is a 340px panel that slides in from the **left screen edge**, directly under the 30px topbar. It mirrors the notification rail on the right edge, so the two drawers form a matching pair. It has a search field, a list of applications, and two extra modes (a calculator and a command runner).
 
@@ -391,8 +391,8 @@ In the browser mockup the media keys are matched by their key names (`AudioVolum
 
 | Item | Behavior |
 | --- | --- |
-| Volume range | 0 to 100, in steps of 5 |
-| Brightness range | 1 to 100, in steps of 5. It never reaches 0, so the screen cannot go fully black |
+| Volume range | 0 to 100. Media keys and wheel changes use 5-point steps; clicking or dragging the bar sets the nearest whole percentage |
+| Brightness range | 1 to 100. Media keys and wheel changes use 5-point steps; clicking or dragging the bar sets the nearest whole percentage. It never reaches 0 |
 | Setting a volume above 0 | Clears mute |
 | Muted | The bar dims to 25% opacity, the number is replaced by `MUTE`, and the icon changes to a speaker with a cross |
 | Volume at 0 | The icon is the crossed speaker, but the number shows `0` and the bar is empty |
@@ -517,13 +517,13 @@ Singleton {
     PwObjectTracker { objects: [root.sink] }        // needed so the node's properties update
     Connections {
         target: root.sink?.audio
-        function onVolumeChanged() { root.changed() }
+        function onVolumesChanged() { root.changed() }
         function onMutedChanged()  { root.changed() }
     }
 }
 ```
 
-The cap at 1.0 (100%) matches the `-l 1` limit used in the key binds.
+The cap at 1.0 (100%) matches the `-l 1` limit used in the key binds. In Quickshell 0.3.2, `PwNodeAudio.volume` emits `volumesChanged`, so the connection uses `onVolumesChanged()`.
 
 ### 14.3 Brightness service
 

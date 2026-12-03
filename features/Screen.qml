@@ -17,4 +17,8 @@ Scope {
     Apriell.AppDrawer {
         modelData: root.modelData
     }
+
+    Apriell.Osd {
+        modelData: root.modelData
+    }
 }
