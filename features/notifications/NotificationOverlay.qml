@@ -398,7 +398,7 @@ PanelWindow {
                                         width: (parent.width - (toast.modelData.actions.length - 1) * 4) / toast.modelData.actions.length
                                         height: 30
                                         color: actionHover.hovered ? Qt.rgba(1, 1, 1, 0.2) : Qt.rgba(1, 1, 1, 0.08)
-                                        Text { anchors.centerIn: parent; text: modelData.text; color: toast.modelData.urgency === 2 ? Apriell.Theme.solid : Apriell.Theme.text; font.family: Apriell.Theme.fontFamily; font.pixelSize: 11 }
+                                        Text { anchors.centerIn: parent; text: modelData; color: toast.modelData.urgency === 2 ? Apriell.Theme.solid : Apriell.Theme.text; font.family: Apriell.Theme.fontFamily; font.pixelSize: 11 }
                                         HoverHandler { id: actionHover }
                                         TapHandler { onTapped: Apriell.Notifications.runAction(toast.modelData, index) }
                                     }

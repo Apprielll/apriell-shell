@@ -29,6 +29,9 @@ Singleton {
 
     function snapshot(notification) {
         const hint = notification.hints || {};
+        const actions = [];
+        for (let i = 0; i < notification.actions.length; i++)
+            actions.push(notification.actions[i].text);
         return {
             id: notification.id,
             notification: notification,
@@ -37,7 +40,7 @@ Singleton {
             title: notification.summary,
             body: notification.body,
             urgency: urgency(notification),
-            actions: notification.actions,
+            actions: actions,
             progress: typeof hint.value === "number" ? Math.max(0, Math.min(100, hint.value)) : -1,
             time: new Date(),
             timeout: notification.expireTimeout >= 0 ? notification.expireTimeout * 1000 : (urgency(notification) === 2 ? 0 : urgency(notification) === 0 ? 5000 : 6000),
@@ -125,7 +128,7 @@ Singleton {
     function runAction(item, index) {
         if (!item || !item.notification || index < 0 || index >= item.actions.length)
             return;
-        item.actions[index].invoke();
+        item.notification.actions[index].invoke();
         closeToast(item, "dismiss");
     }
 

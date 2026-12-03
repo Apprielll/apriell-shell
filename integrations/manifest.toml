@@ -53,3 +53,10 @@ target = "${XDG_CONFIG_HOME}/foot/foot.ini"
 install = "copy-file"
 dependencies = ["foot", "Hyprland blur support"]
 notes = "Uses alpha=0.8 and blur=yes; blur requires compositor support."
+
+[btop]
+source = "btop/"
+target = "${XDG_CONFIG_HOME}/btop/"
+install = "copy-tree"
+dependencies = ["btop"]
+notes = "Apriell monochrome btop config and custom theme."

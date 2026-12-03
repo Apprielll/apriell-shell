@@ -1,0 +1,46 @@
+# Apriell monochrome palette
+# Based on quickshell/apriell/core/Theme.qml and integrations/nvimrl/colors/monochrome.lua
+
+# Main background; empty keeps the terminal background transparent.
+theme[main_bg]="#0A0A0A"
+theme[main_fg]="#E8E8E8"
+theme[title]="#FFFFFF"
+theme[hi_fg]="#D7A65E"
+theme[selected_bg]="#202020"
+theme[selected_fg]="#FFFFFF"
+theme[inactive_fg]="#555555"
+theme[graph_text]="#8F8F8F"
+theme[proc_misc]="#A9B7C6"
+
+# Neutral panel outlines and separators.
+theme[cpu_box]="#8F8F8F"
+theme[mem_box]="#8F8F8F"
+theme[net_box]="#8F8F8F"
+theme[proc_box]="#8F8F8F"
+theme[div_line]="#555555"
+
+# Restrained Apriell accents for meters and activity graphs.
+theme[temp_start]="#91A08C"
+theme[temp_mid]="#A9B7C6"
+theme[temp_end]="#D7A65E"
+theme[cpu_start]="#8F8F8F"
+theme[cpu_mid]="#A9B7C6"
+theme[cpu_end]="#D7A65E"
+theme[free_start]="#91A08C"
+theme[free_mid]=""
+theme[free_end]="#91A08C"
+theme[cached_start]="#8F8F8F"
+theme[cached_mid]=""
+theme[cached_end]="#A0A0A0"
+theme[available_start]="#A9B7C6"
+theme[available_mid]=""
+theme[available_end]="#C7C7C7"
+theme[used_start]="#B0B0B0"
+theme[used_mid]=""
+theme[used_end]="#D7A65E"
+theme[download_start]="#8F8F8F"
+theme[download_mid]="#A0A0A0"
+theme[download_end]="#C7C7C7"
+theme[upload_start]="#555555"
+theme[upload_mid]="#8F8F8F"
+theme[upload_end]="#A9B7C6"

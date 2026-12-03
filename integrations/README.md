@@ -23,6 +23,8 @@ future Apriell setup or install command.
   from `~/.tmux.conf` for safe merging at install time.
 - `foot/foot.ini` contains the active Foot palette, transparency, and blur
   settings and is stored for installation at the normal Foot config path.
+- `btop/` contains the btop config and custom theme matching Apriell's
+  monochrome palette, installed under `~/.config/btop/`.
 
 `manifest.toml` records source and destination paths plus the activation steps.
 Spicetify needs to detect the local Spotify install and create its own backup on
