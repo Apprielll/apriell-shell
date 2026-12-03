@@ -7,7 +7,6 @@ vim.cmd.colorscheme("monochrome")
 require("mini.icons").setup()
 require("mini.icons").mock_nvim_web_devicons()
 
--- Custom tabline setup
 require("craftzdog.utils.tabline").setup()
 vim.o.showtabline = 1
 vim.o.tabline = "%!v:lua.require('craftzdog.utils.tabline').render()"
@@ -63,10 +62,9 @@ require("snacks").setup({
 	words = { enabled = true },
 	lazygit = {
 		enabled = true,
-		configure = true, -- auto-sets nvim-remote preset & syncs theme
+		configure = true,
 		config = {
-			-- Open files selected in lazygit in the pane it was launched from,
-			-- instead of the nvim-remote preset's new tab. See utils/lazygit.lua.
+
 			os = {
 				edit = lazygit_utils.edit_command(),
 				editAtLine = lazygit_utils.edit_command({ at_line = true }),
@@ -122,7 +120,7 @@ require("lualine").setup({
 				"Filetype",
 				"CursorMoved",
 				"ModeChanged",
-				-- Macro
+
 				"RecordingEnter",
 				"RecordingLeave",
 			},
@@ -209,7 +207,7 @@ require("codediff").setup({
 	explorer = {
 		width = 50,
 		auto_open_on_cursor = true,
-		view_mode = "tree", -- "list" or "tree"
+		view_mode = "tree",
 		line_stats = {
 			enabled = true,
 		},
@@ -217,7 +215,7 @@ require("codediff").setup({
 	diff = {
 		compact = true,
 		compact_context_lines = 8,
-		compact_sync_folds = true, -- open/close folds in both panes together
+		compact_sync_folds = true,
 	},
 	keymaps = {
 		view = {},

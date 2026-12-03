@@ -1,5 +1,4 @@
--- icons used by other plugins
--- stylua: ignore
+
 local M = {
   misc = {
     dots = "󰇘",

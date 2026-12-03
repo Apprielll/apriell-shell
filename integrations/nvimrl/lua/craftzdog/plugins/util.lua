@@ -1,4 +1,4 @@
--- File explorer
+
 require("oil").setup({
 	columns = {
 		"icon",

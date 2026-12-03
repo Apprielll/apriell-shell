@@ -1,19 +1,14 @@
 local M = {}
 
--- Constants
-local SOLID_LEFT_ARROW = "" -- nf-ple-lower_right_triangle (U+e0ba)
-local SOLID_RIGHT_ARROW = "" -- nf-ple-lower_left_triangle (U+e0b8)
+local SOLID_LEFT_ARROW = ""
+local SOLID_RIGHT_ARROW = ""
 local MAX_NAME_LENGTH = 20
 local TRUNCATE_TO = 17
 
----Setup highlight groups for the tabline
 function M.setup()
-	-- The active colorscheme defines the tabline highlight groups.
+
 end
 
----Get file icon using MiniIcons with fallback
----@param filename string
----@return string icon, string hl
 local function get_icon(filename)
 	if MiniIcons and MiniIcons.get then
 		return MiniIcons.get("file", filename)
@@ -21,15 +16,11 @@ local function get_icon(filename)
 	return "", "Normal"
 end
 
----Get display name for a buffer
----@param bufnr number
----@return string name, string icon
 local function get_buf_info(bufnr)
 	local bufname = vim.api.nvim_buf_get_name(bufnr)
 	local buftype = vim.bo[bufnr].buftype
 	local filetype = vim.bo[bufnr].filetype
 
-	-- Handle special buffer types
 	if buftype == "terminal" then
 		return "[Terminal]", ""
 	end
@@ -50,7 +41,6 @@ local function get_buf_info(bufnr)
 	local filename = vim.fn.fnamemodify(bufname, ":t")
 	local icon = get_icon(filename)
 
-	-- Truncate long filenames
 	if #filename > MAX_NAME_LENGTH then
 		filename = filename:sub(1, TRUNCATE_TO) .. "…"
 	end
@@ -58,10 +48,6 @@ local function get_buf_info(bufnr)
 	return filename, icon
 end
 
----Render a single tab
----@param tabnr number
----@param is_active boolean
----@return string
 local function render_tab(tabnr, is_active)
 	local buflist = vim.fn.tabpagebuflist(tabnr)
 	local winnr = vim.fn.tabpagewinnr(tabnr)
@@ -74,18 +60,15 @@ local function render_tab(tabnr, is_active)
 	local filename, icon = get_buf_info(bufnr)
 	local modified = vim.bo[bufnr].modified
 
-	-- Build the tab content
 	local title = "   " .. icon .. " " .. filename
 	if modified then
 		title = "   [+] " .. icon .. " " .. filename
 	end
 	title = title .. "   "
 
-	-- Select highlight groups based on active state
 	local tab_hl = is_active and "%#TabLineActive#" or "%#TabLineInactive#"
 	local sep_hl = is_active and "%#TabLineSepActive#" or "%#TabLineSepInactive#"
 
-	-- Build clickable tab with separators
 	return string.format(
 		"%%%dT%s%s%s%s%s%s%%T",
 		tabnr,
@@ -98,8 +81,6 @@ local function render_tab(tabnr, is_active)
 	)
 end
 
----Render the complete tabline
----@return string
 function M.render()
 	local ok, result = pcall(function()
 		local parts = {}

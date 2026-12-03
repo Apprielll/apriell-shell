@@ -1,4 +1,4 @@
--- Apriell transparent-window rules; merge into the active Hyprland rules file.
+
 hl.window_rule({
 	match = { class = "^(thunar|Thunar)$" },
 	tag = "+float_60_70",

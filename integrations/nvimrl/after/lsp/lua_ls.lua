@@ -1,4 +1,4 @@
----@type vim.lsp.Config
+
 return {
 	single_file_support = true,
 	settings = {
@@ -9,7 +9,7 @@ return {
 			},
 			misc = {
 				parameters = {
-					-- "--log-level=trace",
+
 				},
 			},
 			hint = {
@@ -28,7 +28,7 @@ return {
 			},
 			diagnostics = {
 				disable = { "incomplete-signature-doc", "trailing-space" },
-				-- enable = false,
+
 				groupSeverity = {
 					strong = "Warning",
 					strict = "Warning",

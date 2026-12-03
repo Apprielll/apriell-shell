@@ -1,4 +1,4 @@
----@type vim.lsp.Config
+
 return {
 	on_attach = function(client)
 		if client and client.server_capabilities.semanticTokensProvider then

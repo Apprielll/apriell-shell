@@ -49,7 +49,6 @@ local function install_parsers()
 	TS.install(ensure_installed)
 end
 
--- Wait for mason-tool-installer to finish before compiling parsers
 if vim.fn.executable("tree-sitter") == 1 then
 	install_parsers()
 else
@@ -62,7 +61,6 @@ end
 
 require("treesitter-autoinstall").setup()
 
--- MDX has no parser of its own; render it with the Markdown one.
 vim.filetype.add({
 	extension = {
 		mdx = "mdx",
@@ -83,7 +81,6 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
--- Hook
 local hooks = function(ev)
 	local name, kind = ev.data.spec.name, ev.data.kind
 	if name == "nvim-treesitter" and (kind == "install" or kind == "update") then

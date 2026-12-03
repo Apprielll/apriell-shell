@@ -3,7 +3,7 @@ gh = function(x)
 end
 
 vim.pack.add({
-	-- UI
+
 	{ src = gh("nvim-mini/mini.icons") },
 	{ src = gh("folke/snacks.nvim") },
 	{ src = gh("folke/trouble.nvim") },
@@ -11,7 +11,7 @@ vim.pack.add({
 	{ src = gh("b0o/incline.nvim") },
 	{ src = gh("esmuellert/codediff.nvim") },
 	{ src = gh("rachartier/tiny-cmdline.nvim") },
-	-- Editor
+
 	{ src = gh("stevearc/conform.nvim") },
 	{ src = gh("nvim-treesitter/nvim-treesitter") },
 	{ src = gh("mks-h/treesitter-autoinstall.nvim") },
@@ -23,11 +23,11 @@ vim.pack.add({
 	{ src = gh("lewis6991/gitsigns.nvim") },
 	{ src = gh("linrongbin16/gitlinker.nvim") },
 	{ src = gh("brenoprata10/nvim-highlight-colors") },
-	-- LSP
+
 	{ src = gh("neovim/nvim-lspconfig") },
 	{ src = gh("mason-org/mason.nvim") },
 	{ src = gh("WhoIsSethDaniel/mason-tool-installer.nvim") },
-	-- Util
+
 	{ src = gh("stevearc/oil.nvim") },
 	{ src = gh("christoomey/vim-tmux-navigator") },
 })

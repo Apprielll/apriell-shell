@@ -26,6 +26,7 @@ file current when project conventions change.
 
 ## Implementation rules
 
+- Do not add comments of any kind to project files, including inline, block, or documentation comments.
 - Keep changes scoped to the requested behavior. Preserve existing user edits.
 - Use Quickshell QML and its existing modules for Hyprland, Bluetooth,
   NetworkManager, UPower, and layer-shell behavior. Do not add another bar

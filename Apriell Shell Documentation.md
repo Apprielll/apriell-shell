@@ -209,10 +209,10 @@ PanelWindow {
     id: drawer
     visible: state.open
     anchors { top: true; left: true; bottom: true }
-    margins.top: 30                       // sit below the bar
+    margins.top: 30
     implicitWidth: 340
     color: "transparent"
-    exclusionMode: ExclusionMode.Ignore   // never push other windows
+    exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "qs-launcher"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
@@ -275,7 +275,6 @@ Call it with `qs ipc call launcher toggle`. The bar's grid icon calls the same f
 ## 7. Hyprland configuration
 
 ```
-# hyprland.conf
 exec-once = quickshell
 bindr = SUPER, Super_L, exec, qs ipc call launcher toggle
 ```
@@ -289,17 +288,13 @@ If you see a double animation, disable the compositor's built-in layer animation
 Run these once the setup is complete.
 
 ```
-# Is Quickshell running and is the IPC target there?
 qs ipc show
 
-# Toggle the drawer without the keyboard
 qs ipc call launcher toggle
 
-# Are desktop entries visible, and are Flatpak paths in the search path?
 ls /usr/share/applications | head
 echo $XDG_DATA_DIRS
 
-# Check a broken entry
 desktop-file-validate /usr/share/applications/firefox.desktop
 ```
 
@@ -494,7 +489,7 @@ Quickshell supports `pragma Singleton` and importing sibling folders. The exact 
 ### 14.2 Audio service
 
 ```qml
-// services/Audio.qml
+
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -503,7 +498,7 @@ import Quickshell.Services.Pipewire
 Singleton {
     id: root
     readonly property PwNode sink: Pipewire.defaultAudioSink
-    readonly property real volume: sink?.audio?.volume ?? 0     // 0..1
+    readonly property real volume: sink?.audio?.volume ?? 0
     readonly property bool muted: sink?.audio?.muted ?? false
     signal changed()
 
@@ -514,7 +509,7 @@ Singleton {
     }
     function toggleMute() { if (sink?.audio) sink.audio.muted = !sink.audio.muted }
 
-    PwObjectTracker { objects: [root.sink] }        // needed so the node's properties update
+    PwObjectTracker { objects: [root.sink] }
     Connections {
         target: root.sink?.audio
         function onVolumesChanged() { root.changed() }
@@ -528,7 +523,7 @@ The cap at 1.0 (100%) matches the `-l 1` limit used in the key binds. In Quicksh
 ### 14.3 Brightness service
 
 ```qml
-// services/Brightness.qml
+
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -536,10 +531,9 @@ import Quickshell.Io
 
 Singleton {
     id: root
-    property real percent: 0            // 1..100
+    property real percent: 0
     signal changed()
 
-    // "brightnessctl -m" prints: device,class,current,percent%,max
     Process {
         id: reader
         command: ["brightnessctl", "-m"]
@@ -550,9 +544,9 @@ Singleton {
             }
         }
     }
-    // re-read whenever the backlight file is written
+
     FileView {
-        path: "/sys/class/backlight/intel_backlight/brightness"   // use your device name
+        path: "/sys/class/backlight/intel_backlight/brightness"
         watchChanges: true
         onFileChanged: reader.running = true
     }
@@ -573,24 +567,24 @@ File watching catches writes made by `brightnessctl` or any program. If your har
 All the behavior in section 11.2 comes from four flags and two timers.
 
 ```qml
-// osd/Osd.qml (logic part)
+
 import QtQuick
 import Quickshell
 
 Scope {
     id: osd
-    property string last: "v"           // "v" or "b": the row changed last
-    property bool flashing: false       // compact mode is active
-    property bool hovering: false       // pointer is on the hot zone or the panel
-    property bool dragging: false       // a bar is being dragged
+    property string last: "v"
+    property bool flashing: false
+    property bool hovering: false
+    property bool dragging: false
     property bool ready: false
 
     readonly property bool shown: flashing || hovering || dragging
-    readonly property bool both: hovering || dragging     // show both rows
+    readonly property bool both: hovering || dragging
 
     Timer { id: flashTimer; interval: 1600; onTriggered: osd.flashing = false }
     Timer { id: leaveTimer; interval: 450;  onTriggered: osd.hovering = false }
-    Timer { interval: 800; running: true; onTriggered: osd.ready = true }  // ignore the values read at startup
+    Timer { interval: 800; running: true; onTriggered: osd.ready = true }
 
     function flash(k) { last = k; flashing = true; if (!dragging) flashTimer.restart() }
     function enter()  { leaveTimer.stop(); hovering = true }
@@ -608,8 +602,8 @@ The `ready` timer prevents the OSD from popping up every time Quickshell starts 
 ```qml
 PanelWindow {
     id: panel
-    visible: osd.shown || content.opacity > 0       // stay alive until the fade ends
-    anchors.bottom: true                            // no left/right anchor: centered
+    visible: osd.shown || content.opacity > 0
+    anchors.bottom: true
     margins.bottom: 8
     implicitWidth: 340
     implicitHeight: content.implicitHeight
@@ -626,7 +620,6 @@ PanelWindow {
         width: parent.width
         opacity: osd.shown ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 160 } }
-        // background rectangle with the 1px border goes behind this column
 
         OsdRow {
             visible: osd.both || osd.last === "v"
@@ -649,7 +642,7 @@ PanelWindow {
 Each `OsdRow` draws the icon, label, bar and number. The bar is a row of small rectangles:
 
 ```qml
-// osd/OsdRow.qml (the bar)
+
 Row {
     spacing: 2
     Repeater {
@@ -668,7 +661,7 @@ MouseArea {
     onReleased: { osd.dragging = false; osd.leave() }
 }
 WheelHandler { onWheel: e => root.set(value + (e.angleDelta.y > 0 ? 5 : -5)) }
-// setFromX(x): root.set(Math.round(x / width * 100))
+
 ```
 
 The mockup draws a continuous fill clipped into segments, so a partly filled segment is possible. The version above fills whole segments, which looks almost the same.
@@ -678,7 +671,7 @@ Remember: brightness never goes below 1 (the `Brightness.set` function clamps it
 ### 14.6 The hot zone
 
 ```qml
-// osd/HotZone.qml
+
 PanelWindow {
     anchors.bottom: true
     implicitWidth: 280
@@ -686,7 +679,7 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "qs-osd-zone"
-    WlrLayershell.layer: WlrLayer.Top            // below the launcher (Overlay)
+    WlrLayershell.layer: WlrLayer.Top
 
     HoverHandler { onHoveredChanged: hovered ? osd.enter() : osd.leave() }
     WheelHandler { onWheel: e => Audio.setVolume(Audio.volume * 100 + (e.angleDelta.y > 0 ? 5 : -5)) }
@@ -698,7 +691,6 @@ If hovering does not register on a fully transparent window in your setup, give 
 ### 14.7 Key binds in Hyprland
 
 ```ini
-# hyprland.conf
 bindel = , XF86AudioRaiseVolume, exec, wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
 bindel = , XF86AudioLowerVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
 bindl  = , XF86AudioMute,        exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
@@ -730,21 +722,17 @@ bindel = , XF86MonBrightnessDown, exec, brightnessctl set 5%-
 ## 16. Testing (OSD)
 
 ```
-# audio state and control
 wpctl status
 wpctl get-volume @DEFAULT_AUDIO_SINK@
 wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+
 wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
 
-# brightness
 ls /sys/class/backlight
 brightnessctl -m
 brightnessctl set 5%+
 
-# which key names does the keyboard send?
 wev
 
-# external monitors
 ddcutil detect
 ```
 

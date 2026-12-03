@@ -1,4 +1,4 @@
--- Monochrome palette shared with the Apriell Quickshell and Foot configs.
+
 vim.o.termguicolors = true
 vim.g.colors_name = "monochrome"
 

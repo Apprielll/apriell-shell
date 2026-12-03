@@ -1,10 +1,8 @@
-#!/usr/bin/env python3
 """Read optional battery metadata from the system power-supply sysfs."""
 
 import glob
 import json
 import os
-
 
 def read_value(path):
     try:
@@ -12,7 +10,6 @@ def read_value(path):
             return source.read().strip()
     except OSError:
         return ""
-
 
 def main():
     batteries = sorted(glob.glob("/sys/class/power_supply/BAT*"))
@@ -41,7 +38,6 @@ def main():
         return
 
     print(json.dumps({"designCapacity": ""}))
-
 
 if __name__ == "__main__":
     main()

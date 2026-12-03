@@ -55,10 +55,6 @@ Scope {
             return;
         }
 
-        // A slider release ends the temporary hover session even if the
-        // pointer is still geometrically over the panel. Otherwise
-        // panelHovered keeps hoverOpen true indefinitely until the pointer
-        // moves away.
         leaveTimer.restart();
         if (flashing)
             hideTimer.restart();

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Best-effort calendar sync for Apriell; manual events remain QML-owned."""
 import datetime as dt
 import json
@@ -13,10 +12,8 @@ CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cac
 HOLIDAYS = os.path.join(CACHE, "holidays.json")
 HOLIDAY_URL = "https://calendar.google.com/calendar/ical/id.indonesian%23holiday%40group.v.calendar.google.com/public/basic.ics"
 
-
 def unescape(value):
     return value.replace(r"\n", " ").replace(r"\,", ",").replace(r"\;", ";").replace(r"\\", "\\")
-
 
 def parse_ics(source):
     lines = re.sub(r"\r?\n[ \t]", "", source).splitlines()
@@ -45,7 +42,6 @@ def parse_ics(source):
                 current["SUMMARY"] = value
     return events
 
-
 def load_holidays():
     os.makedirs(CACHE, exist_ok=True)
     try:
@@ -68,7 +64,6 @@ def load_holidays():
                 return json.load(f)
         except (OSError, ValueError):
             return []
-
 
 def load_google(days):
     executable = __import__("shutil").which("gcalcli")
@@ -109,7 +104,6 @@ def load_google(days):
         events.append({"title": title, "start": start.isoformat(timespec="minutes"), "end": end.isoformat(timespec="minutes"), "allDay": all_day, "kind": "google"})
     return events
 
-
 def main():
     os.makedirs(DATA, exist_ok=True)
     os.makedirs(CACHE, exist_ok=True)
@@ -121,7 +115,6 @@ def main():
         return
     days = int(sys.argv[1]) if len(sys.argv) > 1 else 90
     print(json.dumps(load_holidays() + load_google(days), ensure_ascii=False))
-
 
 if __name__ == "__main__":
     main()

@@ -1,4 +1,4 @@
----@type vim.lsp.Config
+
 return {
 	settings = {
 		css = { lint = { emptyRules = "ignore" } },

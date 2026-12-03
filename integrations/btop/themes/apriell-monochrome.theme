@@ -1,7 +1,4 @@
-# Apriell monochrome palette
-# Based on quickshell/apriell/core/Theme.qml and integrations/nvimrl/colors/monochrome.lua
 
-# Main background; empty keeps the terminal background transparent.
 theme[main_bg]="#0A0A0A"
 theme[main_fg]="#E8E8E8"
 theme[title]="#FFFFFF"
@@ -12,14 +9,12 @@ theme[inactive_fg]="#555555"
 theme[graph_text]="#8F8F8F"
 theme[proc_misc]="#A9B7C6"
 
-# Neutral panel outlines and separators.
 theme[cpu_box]="#8F8F8F"
 theme[mem_box]="#8F8F8F"
 theme[net_box]="#8F8F8F"
 theme[proc_box]="#8F8F8F"
 theme[div_line]="#555555"
 
-# Restrained Apriell accents for meters and activity graphs.
 theme[temp_start]="#91A08C"
 theme[temp_mid]="#A9B7C6"
 theme[temp_end]="#D7A65E"

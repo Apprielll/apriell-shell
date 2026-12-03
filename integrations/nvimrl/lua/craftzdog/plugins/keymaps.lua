@@ -17,7 +17,6 @@ local map = function(keymaps)
 	end
 end
 
--- Oil - File explorer
 map({
 	{
 		"<leader>e",
@@ -35,7 +34,6 @@ map({
 	},
 })
 
--- LSP
 local Snacks = require("snacks")
 require("flash").setup({})
 
@@ -51,13 +49,7 @@ map({
 })
 
 map({
-	-- { "gd", vim.lsp.buf.definition, desc = "Goto Definition" },
-	-- {
-	-- 	"gr",
-	-- 	vim.lsp.buf.references,
-	-- 	desc = "References",
-	-- 	nowait = true,
-	-- },
+
 	{
 		"gI",
 		function()
@@ -84,8 +76,7 @@ map({
 		end,
 		desc = "Goto Source Definition / Implementation",
 	},
-	-- { "gy", vim.lsp.buf.type_definition, desc = "Goto T[y]pe Definition" },
-	-- { "gD", vim.lsp.buf.declaration, desc = "Goto Declaration" },
+
 	{
 		"gd",
 		function()
@@ -137,7 +128,6 @@ map({
 	},
 })
 
--- Snacks
 map({
 	{ "<leader>cl", Snacks.picker.lsp_config, desc = "Lsp Info" },
 	{ "<leader>cR", Snacks.rename.rename_file, desc = "Rename File" },
@@ -153,8 +143,7 @@ map({
 					if not item then
 						return
 					end
-					-- If the buffer is already shown in a window (any tab),
-					-- jump to that window instead of opening it here.
+
 					vim.schedule(function()
 						for _, tab in ipairs(vim.api.nvim_list_tabpages()) do
 							for _, win in ipairs(vim.api.nvim_tabpage_list_wins(tab)) do
@@ -205,7 +194,6 @@ map({
 	},
 })
 
--- Gitsigns
 map({
 	{
 		"<leader>gb",
@@ -244,7 +232,6 @@ map({
 				local info = blame.entries[lnum]
 				local sha = info.commit.sha
 
-				-- Check if uncommitted (sha is all zeros)
 				if tonumber("0x" .. sha:sub(1, 8)) == 0 then
 					vim.notify("Line not committed yet", vim.log.levels.WARN)
 					return
@@ -279,7 +266,6 @@ map({
 	},
 })
 
--- MiniDiff
 map({
 	{
 		"<leader>gd",
@@ -291,10 +277,9 @@ map({
 	},
 })
 
--- CodeDiff
 map({
 	{ "<leader>dv", "<cmd>CodeDiff<cr>", desc = "Toggle CodeDiff" },
-	-- File history
+
 	{ "<leader>dh", "<cmd>CodeDiff history %<cr>", desc = "File history (current file)" },
 	{ "<leader>dH", "<cmd>CodeDiff history<cr>", desc = "File history (repo)" },
 })

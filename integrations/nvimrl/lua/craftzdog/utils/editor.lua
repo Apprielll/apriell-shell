@@ -1,18 +1,12 @@
----@class utils.editor
+
 local M = {}
 
--- Root detection markers
 local root_patterns = { ".git", "lua", "package.json", "Makefile", "Cargo.toml", "go.mod", "pyproject.toml" }
 
---- Get the current working directory
----@return string
 local function get_cwd()
 	return vim.uv.cwd() or vim.fn.getcwd()
 end
 
---- Normalize a path (resolve symlinks, ensure consistent format)
----@param path string
----@return string
 local function normalize(path)
 	if path:sub(1, 1) == "~" then
 		path = vim.fn.expand(path)
@@ -21,8 +15,6 @@ local function normalize(path)
 	return path:gsub("/$", "")
 end
 
---- Find the project root directory
----@return string
 local function get_root()
 	local path = vim.api.nvim_buf_get_name(0)
 	if path == "" then
@@ -38,15 +30,11 @@ local function get_root()
 	return normalize(get_cwd())
 end
 
---- Check if a file exists
----@param filepath string
----@return boolean
 local function file_exists(filepath)
 	local stat = vim.uv.fs_stat(filepath)
 	return stat ~= nil and stat.type == "file"
 end
 
---- Open package.json in a floating window with 80% width and height
 function M.open_package_json()
 	local root = get_root()
 	local package_json = root .. "/package.json"
@@ -56,19 +44,15 @@ function M.open_package_json()
 		return
 	end
 
-	-- Calculate 80% dimensions
 	local width = math.floor(vim.o.columns * 0.8)
 	local height = math.floor(vim.o.lines * 0.8)
 
-	-- Center the window
 	local col = math.floor((vim.o.columns - width) / 2)
 	local row = math.floor((vim.o.lines - height) / 2)
 
-	-- Create buffer and load file
 	local buf = vim.fn.bufadd(package_json)
 	vim.fn.bufload(buf)
 
-	-- Create floating window
 	local win = vim.api.nvim_open_win(buf, true, {
 		relative = "editor",
 		width = width,
@@ -81,11 +65,9 @@ function M.open_package_json()
 		title_pos = "center",
 	})
 
-	-- Set window options
 	vim.wo[win].winblend = 0
 	vim.wo[win].cursorline = true
 
-	-- Close on q or <Esc>
 	vim.keymap.set("n", "q", function()
 		vim.api.nvim_win_close(win, true)
 	end, { buffer = buf, silent = true })
@@ -94,7 +76,6 @@ function M.open_package_json()
 	end, { buffer = buf, silent = true })
 end
 
---- Copy selected lines as a Markdown codeblock with filename and line number
 function M.copy_as_codeblock()
 	local start_line = vim.fn.line("'<")
 	local end_line = vim.fn.line("'>")
@@ -128,7 +109,6 @@ function M.copy_as_codeblock()
 	vim.notify("Copied " .. #lines .. " lines as codeblock", vim.log.levels.INFO)
 end
 
---- Delete all listed buffers that are not shown in any window
 function M.delete_hidden_buffers()
 	local visible_bufs = {}
 	for _, win in ipairs(vim.api.nvim_list_wins()) do
@@ -155,7 +135,6 @@ function M.delete_hidden_buffers()
 	vim.notify(msg, vim.log.levels.INFO)
 end
 
---- Enable or disable the current buffer's formatter
 function M.toggle_formatter()
 	local bufnr = vim.api.nvim_get_current_buf()
 	local disabled = vim.b[bufnr].disable_autoformat
