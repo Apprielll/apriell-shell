@@ -50,6 +50,13 @@ keymap.set("n", "<C-l>", "<cmd>TmuxNavigateRight<cr>", opts)
 keymap.set("n", "<Esc>", "<cmd>nohlsearch<cr>", opts)
 keymap.set({ "i", "x", "s", "c" }, "<leader><leader>", "<Esc>", { desc = "Return to normal mode" })
 keymap.set("t", "<leader><leader>", "<C-\\><C-n>", { desc = "Return to normal mode" })
+keymap.set(
+	{ "n", "i", "x", "s", "c", "o" },
+	"<C-s>",
+	"<Esc><cmd>update<CR>",
+	{ desc = "Save and return to Normal mode", silent = true }
+)
+keymap.set("t", "<C-s>", "<C-\\><C-n>", { desc = "Return to Normal mode" })
 
 -- Toggle inlay hints
 keymap.set("n", "<leader>i", function()
