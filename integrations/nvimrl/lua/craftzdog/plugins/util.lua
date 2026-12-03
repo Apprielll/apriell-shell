@@ -28,4 +28,3 @@ require("oil").setup({
 		autosave_changes = true,
 	},
 })
-
