@@ -1,10 +1,10 @@
-# Hyprland App Drawer: Behavior and Requirements
+# Apriell Shell: Behavior and Requirements
 
-*Left drawer launcher · Monochrome theme · CachyOS + Hyprland + Quickshell · November 29, 2026*
+*App drawer (launcher) and volume + brightness OSD · Monochrome theme · CachyOS + Hyprland + Quickshell · December 3, 2026*
 
 ## 1. Overview
 
-This document describes the app drawer (launcher) shown in the interactive mockup `Hyprland_Topbar_Launcher.html`. It covers how every part behaves, and what the Linux system must provide before a real Quickshell build can reproduce that behavior.
+This document describes two features of the interactive mockup `Apriell_Shell_Demo.html`: the app drawer (launcher, sections 1 to 10) and the volume and brightness OSD (sections 11 to 17). It covers how every part behaves, and what the Linux system must provide before a real Quickshell build can reproduce that behavior.
 
 The app drawer is a 340px panel that slides in from the **left screen edge**, directly under the 30px topbar. It mirrors the notification rail on the right edge, so the two drawers form a matching pair. It has a search field, a list of applications, and two extra modes (a calculator and a command runner).
 
@@ -336,3 +336,448 @@ The app drawer works completely when all of these are true:
 | The drawer covers the topbar | Missing `margins.top: 30`. Match the margin to your bar height |
 | No blur | Layer rule namespace does not match, or blur is disabled in `decoration` |
 | Wrong font or misaligned text | JetBrains Mono is not installed |
+
+---
+
+# Part 2: Volume and Brightness OSD
+
+## 11. OSD overview and behavior
+
+The OSD is a small panel at the **bottom edge** of the screen that shows the audio volume and the screen brightness. The left edge belongs to the app drawer and the right edge to the notification rail, so the bottom edge is the free one.
+
+Two rules define it:
+
+- It is **not in the top bar**. No pill, icon or counter is added to the bar.
+- It is **not a notification**. It does not use the notification system, never appears in notification history, and is not affected by Do Not Disturb.
+
+There are two ways to change a value:
+
+1. **Keyboard.** Press the volume or brightness keys. A compact OSD appears, shows the new value, and hides itself.
+2. **Hover.** Move the pointer to the bottom-center edge. A panel with both sliders opens, and you can change the values with the mouse, without any shortcut.
+
+### 11.1 Ways to change values
+
+| Action | Result |
+| --- | --- |
+| Volume up / down media key | Changes volume by 5%. Holding the key repeats |
+| Mute media key | Toggles mute. Holding the key does not repeat the toggle |
+| Brightness up / down media key | Changes brightness by 5%. Holding the key repeats |
+| Hover the bottom-center edge | Opens the panel with both sliders. It stays open while the pointer is on it |
+| Scroll wheel over a row | Changes that row by 5% (up is more, down is less) |
+| Scroll wheel over the edge hot zone | Changes the volume by 5%. The panel also opens, because the pointer is hovering |
+| Click or drag on a bar | Sets that row to the exact position under the pointer |
+| Click the speaker icon | Toggles mute. The brightness icon does nothing |
+
+In the browser mockup the media keys are matched by their key names (`AudioVolumeUp`, `AudioVolumeDown`, `AudioVolumeMute`, `BrightnessUp`, `BrightnessDown`, plus the older `XF86...` names). Browsers and operating systems usually keep these keys for themselves, so the mockup also accepts **Shift+Up / Down** for volume, **Shift+Left / Right** for brightness and **Shift+M** for mute. These Shift shortcuts are ignored while you type in a text field. The media keys always work, even while the launcher search field has focus. On the real system none of this key handling lives in the interface, see section 14.7.
+
+### 11.2 Compact mode and hover mode
+
+**Compact mode** (a key was pressed):
+
+- Only the row that changed is shown.
+- The panel slides up in 0.2 seconds and hides 1.6 seconds after the *last* change. Every new change restarts that timer, so holding a key keeps it visible.
+- The timer does not run while you drag a bar.
+
+**Hover mode** (the pointer is on the hot zone or on the panel):
+
+- Both rows are shown.
+- The panel stays open as long as the pointer is on the hot zone or the panel. It closes 0.45 seconds after the pointer leaves both.
+- While you drag a bar, the panel stays open even if the pointer leaves it. If you release the mouse outside the panel, it starts the 0.45 second close.
+- If the pointer is already resting on the hot zone when you press a key, the panel opens in hover mode (both rows).
+
+**The hot zone** is an invisible strip at the bottom-center edge, 8px high and up to 280px wide (60% of the screen width on narrow screens). There is no visual indicator on purpose, you are expected to know where it is. The panel sits directly above the strip (8px from the bottom), so there is no gap to cross and the panel does not close as you move up into it.
+
+### 11.3 Values and display
+
+| Item | Behavior |
+| --- | --- |
+| Volume range | 0 to 100, in steps of 5 |
+| Brightness range | 1 to 100, in steps of 5. It never reaches 0, so the screen cannot go fully black |
+| Setting a volume above 0 | Clears mute |
+| Muted | The bar dims to 25% opacity, the number is replaced by `MUTE`, and the icon changes to a speaker with a cross |
+| Volume at 0 | The icon is the crossed speaker, but the number shows `0` and the bar is empty |
+| Start values in the mockup | Volume 45, brightness 70 |
+
+Each row has, from left to right: an icon (speaker or sun), a small uppercase label, a **segmented bar** (10px high, 6px segments with 2px gaps, white fill on a dim track), and the number.
+
+### 11.4 Interaction with the rest of the shell
+
+- The OSD sits above everything, including the launcher backdrop, so a key press shows it even while the launcher is open.
+- The hot zone sits below the launcher backdrop, so hover access is not available while the launcher is open.
+- It does not close or open any other popup, and no other popup closes it.
+- It never creates entries in notification history and ignores DND.
+
+## 12. Visual specification (OSD)
+
+| Token | Value |
+| --- | --- |
+| Panel width | 340px (or 92% of the screen if narrower), centered |
+| Panel position | 8px from the bottom edge |
+| Panel background | `rgba(10,10,10,.94)` with 12px backdrop blur |
+| Panel border | 1px `rgba(255,255,255,.16)` on the top, left and right (none at the bottom) |
+| Corner radius | 0 |
+| Row | Padding 11px 12px, 10px gap. In hover mode rows are separated by a 1px line at 10% white |
+| Label | 10.5px, uppercase, 0.08em letter spacing, grey, 76px wide |
+| Bar | 10px high. Track `rgba(255,255,255,.14)`, fill `#ffffff`, segments 6px with 2px gaps |
+| Number | Right aligned, 36px wide, tabular figures |
+| Show / hide | Opacity 0 to 1 and a 14px upward slide, 0.16s fade and 0.2s slide |
+| Layer order in the mockup | OSD above the launcher backdrop, hot zone below it |
+
+## 13. What the system must provide first (OSD)
+
+Items marked **must** are required. Items marked **should** are needed for specific behaviors. Items marked **optional** are polish.
+
+### 13.1 Core platform (must)
+
+1. **Hyprland and Quickshell**, as in section 4.1.
+2. **PipeWire with WirePlumber** for audio. This is the normal setup on CachyOS. Check that `wpctl status` works, and that your volume keys currently change the default output.
+3. **Something that sets the volume and brightness when the keys are pressed.** The recommended way is Hyprland key binds that run `wpctl` and `brightnessctl` (section 14.7). The interface then only *observes* the values.
+
+### 13.2 Brightness (must for the brightness row)
+
+- **A backlight device.** Laptop panels expose one in `/sys/class/backlight/`. Run `ls /sys/class/backlight` to see its name (for example `intel_backlight` or `amdgpu_bl1`).
+- **`brightnessctl`** installed, and permission to write the backlight. Its package installs the needed udev rules. If it fails with a permission error, add your user to the `video` group and log in again.
+- **Desktop monitors have no backlight device.** For external monitors you need DDC/CI control: the `ddcutil` package, the `i2c-dev` kernel module loaded, and your user in the `i2c` group. If a machine has no controllable brightness at all, hide the brightness row instead of showing a control that does nothing.
+
+### 13.3 Keys (must)
+
+- The keyboard must send the standard keys `XF86AudioRaiseVolume`, `XF86AudioLowerVolume`, `XF86AudioMute`, `XF86MonBrightnessUp` and `XF86MonBrightnessDown`. Check what your keyboard sends with `wev`.
+- Many laptops have an **Fn lock** setting (in the BIOS or with Fn+Esc) that decides whether the top row sends media keys or F1 to F12. Make sure it sends media keys.
+
+### 13.4 No conflicting handlers (must)
+
+- Remove any other volume or brightness OSD program, for example `swayosd`, `avizo` or `wob`. Otherwise two panels appear.
+- Remove duplicate key binds. Check `hyprland.conf` and any files it sources for existing `XF86Audio*` and `XF86MonBrightness*` binds, since defaults or dotfile packs often include them.
+- Do not let a notification daemon show volume popups. The OSD is meant to replace them.
+
+### 13.5 Layer-shell windows (must)
+
+- A separate Quickshell window for the OSD panel, on the Overlay layer, anchored to the bottom, with no keyboard focus.
+- A second small window for the hover zone, anchored to the bottom, on a lower layer than the launcher.
+
+### 13.6 Appearance (should)
+
+- JetBrains Mono installed, as in section 4.4.
+- A Hyprland layer rule for blur on the OSD namespace, in the same way as the launcher (section 7).
+
+### 13.7 Optional
+
+- `wev` for debugging key names.
+- `ddcutil` for external monitors.
+- A per-monitor setup (section 14.8).
+
+## 14. How to develop it (Quickshell)
+
+The snippets are sketches of the structure. Quickshell is still changing, so check module and property names (especially `Quickshell.Services.Pipewire`, `FileView` and `WheelHandler`) against the documentation for your installed version.
+
+### 14.1 Architecture
+
+The most reliable design splits the work in two:
+
+- **Hyprland binds do the changing.** The key binds run `wpctl` and `brightnessctl` directly. Your volume and brightness keys keep working even if Quickshell is not running or crashes.
+- **Quickshell only observes and displays.** It watches PipeWire and the backlight, and shows the OSD whenever either value changes, from any source (your keys, a script, a media player, the hover sliders). The hover sliders set values by calling the same `wpctl` or `brightnessctl` actions (or writing the PipeWire node directly).
+
+Suggested files:
+
+```
+~/.config/quickshell/
+  shell.qml              # loads everything
+  services/Audio.qml     # singleton: volume, mute, setters, changed() signal
+  services/Brightness.qml# singleton: percent, setter, changed() signal
+  osd/Osd.qml            # state, timers, the panel window
+  osd/OsdRow.qml         # one row: icon, label, segmented bar, number
+  osd/HotZone.qml        # the invisible hover strip
+```
+
+Quickshell supports `pragma Singleton` and importing sibling folders. The exact import form depends on your version, so follow its documentation.
+
+### 14.2 Audio service
+
+```qml
+// services/Audio.qml
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Services.Pipewire
+
+Singleton {
+    id: root
+    readonly property PwNode sink: Pipewire.defaultAudioSink
+    readonly property real volume: sink?.audio?.volume ?? 0     // 0..1
+    readonly property bool muted: sink?.audio?.muted ?? false
+    signal changed()
+
+    function setVolume(pct) {
+        if (!sink?.audio) return
+        sink.audio.muted = false
+        sink.audio.volume = Math.max(0, Math.min(1, pct / 100))
+    }
+    function toggleMute() { if (sink?.audio) sink.audio.muted = !sink.audio.muted }
+
+    PwObjectTracker { objects: [root.sink] }        // needed so the node's properties update
+    Connections {
+        target: root.sink?.audio
+        function onVolumeChanged() { root.changed() }
+        function onMutedChanged()  { root.changed() }
+    }
+}
+```
+
+The cap at 1.0 (100%) matches the `-l 1` limit used in the key binds.
+
+### 14.3 Brightness service
+
+```qml
+// services/Brightness.qml
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+Singleton {
+    id: root
+    property real percent: 0            // 1..100
+    signal changed()
+
+    // "brightnessctl -m" prints: device,class,current,percent%,max
+    Process {
+        id: reader
+        command: ["brightnessctl", "-m"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const p = parseInt(text.trim().split(",")[3])
+                if (!isNaN(p) && p !== root.percent) { root.percent = p; root.changed() }
+            }
+        }
+    }
+    // re-read whenever the backlight file is written
+    FileView {
+        path: "/sys/class/backlight/intel_backlight/brightness"   // use your device name
+        watchChanges: true
+        onFileChanged: reader.running = true
+    }
+
+    Process { id: setter }
+    function set(pct) {
+        setter.command = ["brightnessctl", "set", Math.max(1, Math.min(100, Math.round(pct))) + "%"]
+        setter.running = true
+    }
+    Component.onCompleted: reader.running = true
+}
+```
+
+File watching catches writes made by `brightnessctl` or any program. If your hardware changes brightness by itself (some firmware-handled keys), add a slow `Timer` (for example every 2 seconds) that starts `reader`. For a perceptual brightness curve, `brightnessctl` supports an exponent option, check its manual.
+
+### 14.4 Visibility logic
+
+All the behavior in section 11.2 comes from four flags and two timers.
+
+```qml
+// osd/Osd.qml (logic part)
+import QtQuick
+import Quickshell
+
+Scope {
+    id: osd
+    property string last: "v"           // "v" or "b": the row changed last
+    property bool flashing: false       // compact mode is active
+    property bool hovering: false       // pointer is on the hot zone or the panel
+    property bool dragging: false       // a bar is being dragged
+    property bool ready: false
+
+    readonly property bool shown: flashing || hovering || dragging
+    readonly property bool both: hovering || dragging     // show both rows
+
+    Timer { id: flashTimer; interval: 1600; onTriggered: osd.flashing = false }
+    Timer { id: leaveTimer; interval: 450;  onTriggered: osd.hovering = false }
+    Timer { interval: 800; running: true; onTriggered: osd.ready = true }  // ignore the values read at startup
+
+    function flash(k) { last = k; flashing = true; if (!dragging) flashTimer.restart() }
+    function enter()  { leaveTimer.stop(); hovering = true }
+    function leave()  { if (!dragging) leaveTimer.restart() }
+
+    Connections { target: Audio;      function onChanged() { if (osd.ready) osd.flash("v") } }
+    Connections { target: Brightness; function onChanged() { if (osd.ready) osd.flash("b") } }
+}
+```
+
+The `ready` timer prevents the OSD from popping up every time Quickshell starts or reloads.
+
+### 14.5 The panel window and the rows
+
+```qml
+PanelWindow {
+    id: panel
+    visible: osd.shown || content.opacity > 0       // stay alive until the fade ends
+    anchors.bottom: true                            // no left/right anchor: centered
+    margins.bottom: 8
+    implicitWidth: 340
+    implicitHeight: content.implicitHeight
+    color: "transparent"
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.namespace: "qs-osd"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+    HoverHandler { onHoveredChanged: hovered ? osd.enter() : osd.leave() }
+
+    Column {
+        id: content
+        width: parent.width
+        opacity: osd.shown ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 160 } }
+        // background rectangle with the 1px border goes behind this column
+
+        OsdRow {
+            visible: osd.both || osd.last === "v"
+            label: "Volume"
+            value: Audio.volume * 100
+            muted: Audio.muted
+            onSet: pct => Audio.setVolume(pct)
+            onIconClicked: Audio.toggleMute()
+        }
+        OsdRow {
+            visible: osd.both || osd.last === "b"
+            label: "Brightness"
+            value: Brightness.percent
+            onSet: pct => Brightness.set(pct)
+        }
+    }
+}
+```
+
+Each `OsdRow` draws the icon, label, bar and number. The bar is a row of small rectangles:
+
+```qml
+// osd/OsdRow.qml (the bar)
+Row {
+    spacing: 2
+    Repeater {
+        model: 30
+        Rectangle {
+            width: 6; height: 10
+            color: (index + 0.5) / 30 <= value / 100 ? "#ffffff" : "#24ffffff"
+            opacity: muted ? 0.25 : 1
+        }
+    }
+}
+MouseArea {
+    anchors.fill: parent
+    onPressed: m => { osd.dragging = true; setFromX(m.x) }
+    onPositionChanged: m => { if (pressed) setFromX(m.x) }
+    onReleased: { osd.dragging = false; osd.leave() }
+}
+WheelHandler { onWheel: e => root.set(value + (e.angleDelta.y > 0 ? 5 : -5)) }
+// setFromX(x): root.set(Math.round(x / width * 100))
+```
+
+The mockup draws a continuous fill clipped into segments, so a partly filled segment is possible. The version above fills whole segments, which looks almost the same.
+
+Remember: brightness never goes below 1 (the `Brightness.set` function clamps it), and a volume set above 0 clears mute (done in `Audio.setVolume`).
+
+### 14.6 The hot zone
+
+```qml
+// osd/HotZone.qml
+PanelWindow {
+    anchors.bottom: true
+    implicitWidth: 280
+    implicitHeight: 8
+    color: "transparent"
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.namespace: "qs-osd-zone"
+    WlrLayershell.layer: WlrLayer.Top            // below the launcher (Overlay)
+
+    HoverHandler { onHoveredChanged: hovered ? osd.enter() : osd.leave() }
+    WheelHandler { onWheel: e => Audio.setVolume(Audio.volume * 100 + (e.angleDelta.y > 0 ? 5 : -5)) }
+}
+```
+
+If hovering does not register on a fully transparent window in your setup, give it an almost invisible color such as `"#01000000"`. Use the `Top` layer for the zone so it does not sit above fullscreen apps and eat their bottom edge, while the OSD itself stays on `Overlay` so it can be seen above fullscreen windows.
+
+### 14.7 Key binds in Hyprland
+
+```ini
+# hyprland.conf
+bindel = , XF86AudioRaiseVolume, exec, wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
+bindel = , XF86AudioLowerVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+bindl  = , XF86AudioMute,        exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+bindel = , XF86MonBrightnessUp,   exec, brightnessctl set 5%+
+bindel = , XF86MonBrightnessDown, exec, brightnessctl set 5%-
+```
+
+`e` makes a bind repeat while the key is held, and `l` makes it work even when the screen is locked. Mute uses `bindl` without `e` so holding it does not flip mute back and forth. Because Quickshell observes the result, there is nothing else to wire up: the OSD appears when the values change.
+
+### 14.8 Layer rules and multiple monitors
+
+- Add a layer rule for the namespace `qs-osd` for blur, in the same way as the launcher (section 7). The exact syntax depends on your Hyprland version, so use the wiki. Do not put a blur rule on `qs-osd-zone`, it is invisible.
+- If you see a double animation, disable the compositor's layer animation for `qs-osd` and keep your own fade and slide.
+- For several monitors, wrap the panel and hot zone in a `Variants` over `Quickshell.screens`, or show them only on the focused monitor. The audio value is global. Brightness belongs to one display, so decide which one the row controls (the laptop panel through `brightnessctl`, external monitors through `ddcutil`).
+
+## 15. Mockup versus real system (OSD)
+
+| Area | Mockup | Real implementation |
+| --- | --- | --- |
+| Keys | Browser key events with a Shift fallback | Hyprland `bindel` / `bindl` binds running `wpctl` and `brightnessctl` |
+| Source of values | Two numbers in JavaScript | PipeWire (volume, mute) and the backlight (brightness) |
+| When the OSD appears | When the mockup's own handler runs | Whenever the real value changes, from any source |
+| Startup | Fixed start values | A short ready delay hides the values read at startup |
+| Hover zone | An invisible `div` | A small invisible layer-shell window |
+| Sliders | Mouse events on the bar | `MouseArea` and `WheelHandler` |
+| Brightness on desktops | Always present | Hide the row when no backlight or DDC device exists |
+| Monitors | One screen | Per monitor or focused monitor |
+
+## 16. Testing (OSD)
+
+```
+# audio state and control
+wpctl status
+wpctl get-volume @DEFAULT_AUDIO_SINK@
+wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+
+wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+
+# brightness
+ls /sys/class/backlight
+brightnessctl -m
+brightnessctl set 5%+
+
+# which key names does the keyboard send?
+wev
+
+# external monitors
+ddcutil detect
+```
+
+Each `wpctl` or `brightnessctl` command that changes a value should make the OSD appear, with no key involved. That proves the OSD observes the real values.
+
+### Acceptance checklist
+
+- [ ] The volume up and down keys change the volume by 5% and show the compact OSD with the Volume row only.
+- [ ] Holding a volume key keeps the OSD visible and repeats the change.
+- [ ] The mute key toggles mute once per press, even when held. The bar dims and shows `MUTE`.
+- [ ] The brightness keys change brightness by 5% and never go below 1%.
+- [ ] The compact OSD hides 1.6 seconds after the last change.
+- [ ] Hovering the bottom-center edge opens both rows, and the panel closes about 0.45 seconds after leaving.
+- [ ] Scrolling over a row changes it by 5%, and dragging or clicking a bar sets it exactly.
+- [ ] Clicking the speaker toggles mute.
+- [ ] Running `wpctl set-volume` or `brightnessctl set` in a terminal also shows the OSD.
+- [ ] Nothing appears in the top bar, and nothing appears in notification history.
+- [ ] The OSD does not appear when Quickshell starts or reloads.
+- [ ] The volume keys still work while the launcher search field is focused.
+- [ ] Only one OSD appears (no `swayosd` or similar running).
+
+## 17. Troubleshooting (OSD)
+
+| Symptom | Likely cause and fix |
+| --- | --- |
+| Keys do nothing | The keyboard sends F-keys (Fn lock), or another bind or program grabs them. Check with `wev` and search your config for `XF86` |
+| Keys work but the OSD never appears | Quickshell is not watching the values. Check that the audio node is tracked (`PwObjectTracker`) and that the file watch path matches your backlight device |
+| Two panels appear | Another OSD program is running (`swayosd`, `avizo`, `wob`). Stop and remove it |
+| OSD pops up on every Quickshell reload | The startup values are treated as changes. Keep the short `ready` delay |
+| Brightness does not change | Permission problem. Run `brightnessctl set 5%+` in a terminal and add your user to the `video` group if it fails |
+| Brightness row is useless on a desktop | There is no backlight device. Use `ddcutil` for monitors, or hide the row |
+| Hover does nothing | The hot zone window is not receiving input. Give it an almost invisible background color, and make sure it is not under another layer |
+| Hover works but the panel closes as you move up into it | The panel is not adjacent to the zone. Keep the panel's bottom margin equal to the zone height |
+| The panel stays open after dragging | The `dragging` flag was not cleared on release. Reset it on release and also when the mouse area loses the grab |
+| No blur behind the panel | The layer rule namespace does not match `qs-osd`, or blur is disabled in `decoration` |
+| Brightness values jump around | The backlight is non-linear. Use the perceptual curve option in `brightnessctl`, or map the slider to the curve yourself |

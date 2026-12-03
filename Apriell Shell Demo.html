@@ -234,6 +234,21 @@ body.hopen #ntf[data-s="2"]{right:360px}
 .lc-ft{display:flex;gap:14px;padding:8px 12px;border-top:1px solid rgba(255,255,255,.1);color:var(--sub);font-size:10.5px;font-weight:400}
 .lc-ft b{color:var(--text);font-weight:600}
 .lc-em{color:var(--sub);font-weight:400;padding:14px 10px}
+
+/* =================== OSD (volume + brightness) =================== */
+#osdz{position:fixed;z-index:25;bottom:0;left:0;right:0;margin:0 auto;width:min(280px,60vw);height:8px}
+#osd{position:fixed;z-index:32;bottom:8px;left:0;right:0;margin:0 auto;width:min(340px,92vw);background:rgba(10,10,10,.94);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.16);border-bottom:0;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .16s,transform .2s cubic-bezier(.2,.8,.2,1)}
+#osd.show{opacity:1;transform:none;pointer-events:auto}
+.os-r{display:flex;align-items:center;gap:10px;padding:11px 12px}
+#osd[data-m="v"] .os-r[data-k="b"],#osd[data-m="b"] .os-r[data-k="v"]{display:none}
+#osd[data-m="both"] .os-r+.os-r{border-top:1px solid rgba(255,255,255,.1)}
+.os-i{all:unset;display:flex;cursor:pointer;color:var(--text)}
+.os-r[data-k="b"] .os-i{cursor:default}
+.os-l{width:76px;color:var(--sub);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em}
+.os-t{flex:1;height:10px;position:relative;cursor:pointer;background:rgba(255,255,255,.14);-webkit-mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px);mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px)}
+.os-t i{position:absolute;inset:0 auto 0 0;background:var(--hi)}
+.os-r.mu .os-t i{opacity:.25}
+.os-p{width:36px;text-align:right;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -252,12 +267,15 @@ body.hopen #ntf[data-s="2"]{right:360px}
     <div class="pill pwr" id="pwr"></div>
   </div>
 </div></div>
-<p class="hint">Interactive mockup. Click workspaces, click the clock for the calendar, hover Bluetooth, Wi-Fi, the battery or the power button for details, click the window title for its menu. The bell opens the notification history. Fire the triggers below to see the notifications. Tap the Super key (Windows key) or click the grid icon for the launcher. Esc closes popups.</p>
+<p class="hint">Interactive mockup. Click workspaces, click the clock for the calendar, hover Bluetooth, Wi-Fi, the battery or the power button for details, click the window title for its menu. The bell opens the notification history. Fire the triggers below to see the notifications. Tap the Super key (Windows key) or click the grid icon for the launcher. Use the volume and brightness keys of your keyboard (or Shift+arrows), or hover the bottom edge. Esc closes popups.</p>
 
 <section class="lab" id="lab">
   <div class="l-t">Launcher</div>
   <div class="l-row" id="lct"></div>
   <div class="l-d" id="lcd"></div>
+  <div class="l-t">Volume + brightness OSD (not in the bar, not a notification)</div>
+  <div class="l-row" id="osb"></div>
+  <div class="l-d">The keyboard media keys (XF86AudioRaiseVolume, XF86AudioLowerVolume, XF86AudioMute, XF86MonBrightnessUp, XF86MonBrightnessDown) show a compact OSD at the bottom edge for 1.6s, and holding a key repeats. Browsers and operating systems often keep these keys for themselves, so the fallback here is Shift+Up/Down for volume, Shift+Left/Right for brightness, and Shift+M for mute. Hover the bottom-center edge to open both sliders: scroll, drag, or click the speaker to mute.</div>
   <div class="l-t">Triggers</div>
   <div class="l-row" id="trg"></div>
   <div class="l-t">Utilities</div>
@@ -272,6 +290,8 @@ body.hopen #ntf[data-s="2"]{right:360px}
 <div id="ntf" data-s="2"></div>
 <div id="hist" data-s="2"></div>
 <div id="lc"></div>
+<div id="osd" data-m="v"></div>
+<div id="osdz"></div>
 <script>
 const P={
 bt:'<path d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11"/>',
@@ -585,6 +605,39 @@ addEventListener('keydown',e=>{
  if(e.key==='Escape'&&lopen)lcClose()});
 addEventListener('keyup',e=>{if(e.key==='Meta'&&sup){sup=false;lopen?lcClose():lcOpen()}});
 addEventListener('blur',()=>{sup=false});
+
+/* =================== OSD (mock) =================== */
+P.osdvol='<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>';
+P.osdmute='<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>';
+P.osdbri='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>';
+const os=$('osd'),oz=$('osdz'),S={v:45,b:70,mute:false};let oT,oh=false,dr=null;
+os.innerHTML=[['v','Volume'],['b','Brightness']].map(a=>`<div class="os-r" data-k="${a[0]}"><button class="os-i"></button><span class="os-l">${a[1]}</span><div class="os-t"><i></i></div><span class="os-p"></span></div>`).join('');
+function osR(){[['v',S.v,S.mute],['b',S.b,false]].forEach(a=>{const r=os.querySelector(`[data-k="${a[0]}"]`);r.querySelector('i').style.width=a[1]+'%';r.classList.toggle('mu',a[2]);r.querySelector('.os-p').textContent=a[2]?'MUTE':a[1];r.querySelector('.os-i').innerHTML=ic(a[0]=='v'?(a[2]||!a[1]?'osdmute':'osdvol'):'osdbri')})}
+function osHide(){os.classList.remove('show')}
+function osShow(k){os.dataset.m=oh?'both':k;osR();os.classList.add('show');clearTimeout(oT);if(!oh&&!dr)oT=setTimeout(osHide,1600)}
+function osSet(k,x){x=Math.max(k=='b'?1:0,Math.min(100,Math.round(x)));if(k=='v'){S.v=x;if(x>0)S.mute=false}else S.b=x;osShow(k)}
+const osStep=(k,d)=>osSet(k,(k=='v'?S.v:S.b)+d);
+function osMute(){S.mute=!S.mute;osShow('v')}
+function osHov(){oh=true;clearTimeout(oT);osShow('v')}
+function osLeave(){oh=false;if(dr)return;clearTimeout(oT);oT=setTimeout(osHide,450)}
+[oz,os].forEach(el=>{el.addEventListener('mouseenter',osHov);el.addEventListener('mouseleave',osLeave)});
+os.addEventListener('wheel',e=>{const r=e.target.closest('.os-r');if(!r)return;e.preventDefault();osStep(r.dataset.k,e.deltaY<0?5:-5)},{passive:false});
+oz.addEventListener('wheel',e=>{e.preventDefault();osStep('v',e.deltaY<0?5:-5)},{passive:false});
+const osPt=(e,t)=>{const b=t.getBoundingClientRect();osSet(t.parentNode.dataset.k,(e.clientX-b.left)/b.width*100)};
+os.addEventListener('pointerdown',e=>{const t=e.target.closest('.os-t');if(!t)return;dr=t;t.setPointerCapture(e.pointerId);osPt(e,t)});
+os.addEventListener('pointermove',e=>{if(dr)osPt(e,dr)});
+os.addEventListener('pointerup',()=>{dr=null;if(!os.matches(':hover'))osLeave()});
+os.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('.os-i');if(b&&b.parentNode.dataset.k=='v')osMute()});
+const OB=[['Volume +','Vol Up key',()=>osStep('v',5)],['Volume −','Vol Down key',()=>osStep('v',-5)],['Mute','Mute key',osMute],['Brightness +','Bright Up key',()=>osStep('b',5)],['Brightness −','Bright Down key',()=>osStep('b',-5)]];
+$('osb').innerHTML=OB.map((a,i)=>`<button class="l-tg" data-i="${i}">${a[0]}<span>${a[1]}</span></button>`).join('');
+$('osb').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-i]');if(b)OB[+b.dataset.i][2]()});
+const MK={AudioVolumeUp:['v',5],XF86AudioRaiseVolume:['v',5],AudioVolumeDown:['v',-5],XF86AudioLowerVolume:['v',-5],AudioVolumeMute:'m',XF86AudioMute:'m',BrightnessUp:['b',5],XF86MonBrightnessUp:['b',5],BrightnessDown:['b',-5],XF86MonBrightnessDown:['b',-5]};
+const MF={ArrowUp:['v',5],ArrowDown:['v',-5],ArrowRight:['b',5],ArrowLeft:['b',-5],M:'m',m:'m'};
+addEventListener('keydown',e=>{
+ let m=MK[e.key];
+ if(!m){if(!e.shiftKey||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;m=MF[e.key];if(!m)return}
+ e.preventDefault();
+ if(m==='m'){if(!e.repeat)osMute()}else osStep(m[0],m[1])});
 </script>
 </body>
 </html>
