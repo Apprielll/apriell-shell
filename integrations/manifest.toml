@@ -1,0 +1,55 @@
+version = 1
+name = "Apriell desktop integrations"
+
+[nvimrl]
+source = "nvimrl/"
+target = "${XDG_CONFIG_HOME}/nvimrl/"
+install = "copy-tree"
+notes = "Standalone NVIM_APPNAME profile; includes its monochrome colorscheme and plugin lockfile."
+
+[spotify]
+source = "spicetify/Themes/apriell/"
+target = "${XDG_CONFIG_HOME}/spicetify/Themes/apriell/"
+install = "copy-tree"
+activate = "spicetify config current_theme apriell color_scheme Apriell"
+apply = "spicetify backup apply"
+notes = "Do not bundle Spotify prefs, account profiles, or machine-specific Spotify paths."
+
+[thunar_gtk3]
+source = "gtk-3.0/"
+target = "${XDG_CONFIG_HOME}/gtk-3.0/"
+install = "copy-selected"
+files = ["gtk.css", "thunar.css"]
+
+[thunar_gtk4]
+source = "gtk-4.0/"
+target = "${XDG_CONFIG_HOME}/gtk-4.0/"
+install = "copy-selected"
+files = ["thunar.css"]
+notes = "Supplemental stylesheet; install must preserve the user's GTK 4 theme loader/imports."
+
+[hyprland_window_rules]
+source = "hyprland/window-rules.lua"
+target = "${XDG_CONFIG_HOME}/hypr/hyprland/rules.lua"
+install = "merge-snippet"
+notes = "Merge the two Apriell opacity rules; do not replace the whole Hyprland rules file."
+
+[tmux]
+source = "tmux/tmux.conf"
+target = "${XDG_CONFIG_HOME}/tmux/tmux.conf"
+install = "copy-file"
+dependencies = ["tmux", "TPM", "tmux-sensible", "vim-tmux-navigator", "tmux-yank"]
+notes = "The current config initializes plugins from ~/.tmux/plugins/tpm/tpm."
+
+[tmux_home]
+source = "tmux/home-tmux.conf"
+target = "${HOME}/.tmux.conf"
+install = "merge-snippet"
+notes = "Contains extended-key settings; preserve existing user tmux startup settings when merging."
+
+[foot]
+source = "foot/foot.ini"
+target = "${XDG_CONFIG_HOME}/foot/foot.ini"
+install = "copy-file"
+dependencies = ["foot", "Hyprland blur support"]
+notes = "Uses alpha=0.8 and blur=yes; blur requires compositor support."
