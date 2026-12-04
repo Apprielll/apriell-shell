@@ -17,7 +17,13 @@ future Apriell setup or install command.
   by the active GTK 4 theme stylesheet during installation.
 - `hyprland/window-rules.lua` contains only the Thunar and Spotify opacity rules.
   A future installer must merge these into the user's Hyprland rules; replacing
-  the full rules file would discard unrelated window behavior.
+  the full rules file would discard unrelated window behavior. Use this snippet
+  on its own only when not restoring the complete Hyprland snapshot.
+- `hyprland/config/` stores the active local modular Hyprland Lua config,
+  including `hyprland.lua`, the feature modules, `variables.lua`, the current
+  color schemes, and `macro-keybinds.lua`. Restore it by reviewing and merging
+  its files into `~/.config/hypr/`; back up the destination first and do not
+  blindly replace an existing config.
 - `tmux/tmux.conf` contains the main tmux setup and TPM plugin list. The
   separate `tmux/home-tmux.conf` preserves the existing extended-key settings
   from `~/.tmux.conf` for safe merging at install time.
@@ -32,3 +38,10 @@ the target machine. GTK 4 theme imports and Hyprland Lua integration should be
 preserved by the eventual installer rather than overwritten blindly. The tmux
 plugins are installed separately through TPM, and Foot's blur depends on the
 target compositor supporting its background blur protocol.
+
+The Hyprland snapshot reflects this machine's active settings. It expects the
+Caelestia Lua modules and commands, Apriell Quickshell IPC, and several host
+tools and helper paths. In particular, the browser, Kanata config, and macro
+scripts use machine-specific paths. Install or adjust those dependencies on a
+new machine before starting Hyprland; saving this snapshot alone does not make
+those external dependencies available.

@@ -32,7 +32,13 @@ notes = "Supplemental stylesheet; install must preserve the user's GTK 4 theme l
 source = "hyprland/window-rules.lua"
 target = "${XDG_CONFIG_HOME}/hypr/hyprland/rules.lua"
 install = "merge-snippet"
-notes = "Merge the two Apriell opacity rules; do not replace the whole Hyprland rules file."
+notes = "Standalone Apriell opacity snippet for setups that do not use the complete Hyprland snapshot below."
+
+[hyprland]
+source = "hyprland/config/"
+target = "${XDG_CONFIG_HOME}/hypr/"
+install = "manual-merge"
+notes = "Snapshot of the active local modular Lua config. Review machine-specific paths and dependencies before restoring; merge with a backup instead of blindly replacing an existing Hyprland config."
 
 [tmux]
 source = "tmux/tmux.conf"
