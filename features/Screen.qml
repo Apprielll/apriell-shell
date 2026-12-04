@@ -21,4 +21,8 @@ Scope {
     Apriell.Osd {
         modelData: root.modelData
     }
+
+    Apriell.ScreenshotSelector {
+        modelData: root.modelData
+    }
 }
