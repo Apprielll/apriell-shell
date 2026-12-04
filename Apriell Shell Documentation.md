@@ -1,10 +1,10 @@
 # Apriell Shell: Behavior and Requirements
 
-*App drawer (launcher) and volume + brightness OSD · Monochrome theme · CachyOS + Hyprland + Quickshell · December 3, 2026*
+*App drawer (launcher), volume + brightness OSD and wallpaper picker · Monochrome theme · CachyOS + Hyprland + Quickshell · December 4, 2026*
 
 ## 1. Overview
 
-This document describes two features of the interactive mockup `Apriell Shell Demo.html`: the app drawer (launcher, sections 1 to 10) and the volume and brightness OSD (sections 11 to 17). It covers how every part behaves, and what the Linux system must provide before a real Quickshell build can reproduce that behavior.
+This document describes three features of the interactive mockup `Apriell_Shell_Demo.html`: the app drawer (launcher, sections 1 to 10), the volume and brightness OSD (sections 11 to 17), and the wallpaper picker (sections 18 to 24). It covers how every part behaves, and what the Linux system must provide before a real Quickshell build can reproduce that behavior.
 
 The app drawer is a 340px panel that slides in from the **left screen edge**, directly under the 30px topbar. It mirrors the notification rail on the right edge, so the two drawers form a matching pair. It has a search field, a list of applications, and two extra modes (a calculator and a command runner).
 
@@ -30,7 +30,7 @@ The design follows the rest of the topbar: JetBrains Mono, sharp corners, near-b
 ### 2.2 What happens when it opens
 
 - The search text is cleared and the first row is selected.
-- Any other open popup is closed first: the calendar, the window menu, the hover popovers (Bluetooth, Wi-Fi, battery, power) and the notification history drawer.
+- Any other open popup is closed first: the calendar, the window menu, the hover popovers (Bluetooth, Wi-Fi, battery, power) the notification history drawer and the wallpaper picker.
 - The panel slides in from the left in 0.2 seconds (`cubic-bezier(.2,.8,.2,1)`).
 - The search field receives keyboard focus immediately, so you can type without clicking.
 - A 42% black backdrop covers everything below the topbar. It sits above the notification toasts, so toasts are dimmed and not clickable while the drawer is open.
@@ -209,10 +209,10 @@ PanelWindow {
     id: drawer
     visible: state.open
     anchors { top: true; left: true; bottom: true }
-    margins.top: 30
+    margins.top: 30                       // sit below the bar
     implicitWidth: 340
     color: "transparent"
-    exclusionMode: ExclusionMode.Ignore
+    exclusionMode: ExclusionMode.Ignore   // never push other windows
     WlrLayershell.namespace: "qs-launcher"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
@@ -275,6 +275,7 @@ Call it with `qs ipc call launcher toggle`. The bar's grid icon calls the same f
 ## 7. Hyprland configuration
 
 ```
+# hyprland.conf
 exec-once = quickshell
 bindr = SUPER, Super_L, exec, qs ipc call launcher toggle
 ```
@@ -288,13 +289,17 @@ If you see a double animation, disable the compositor's built-in layer animation
 Run these once the setup is complete.
 
 ```
+# Is Quickshell running and is the IPC target there?
 qs ipc show
 
+# Toggle the drawer without the keyboard
 qs ipc call launcher toggle
 
+# Are desktop entries visible, and are Flatpak paths in the search path?
 ls /usr/share/applications | head
 echo $XDG_DATA_DIRS
 
+# Check a broken entry
 desktop-file-validate /usr/share/applications/firefox.desktop
 ```
 
@@ -386,8 +391,8 @@ In the browser mockup the media keys are matched by their key names (`AudioVolum
 
 | Item | Behavior |
 | --- | --- |
-| Volume range | 0 to 100. Media keys and wheel changes use 5-point steps; clicking or dragging the bar sets the nearest whole percentage |
-| Brightness range | 1 to 100. Media keys and wheel changes use 5-point steps; clicking or dragging the bar sets the nearest whole percentage. It never reaches 0 |
+| Volume range | 0 to 100, in steps of 5 |
+| Brightness range | 1 to 100, in steps of 5. It never reaches 0, so the screen cannot go fully black |
 | Setting a volume above 0 | Clears mute |
 | Muted | The bar dims to 25% opacity, the number is replaced by `MUTE`, and the icon changes to a speaker with a cross |
 | Volume at 0 | The icon is the crossed speaker, but the number shows `0` and the bar is empty |
@@ -489,7 +494,7 @@ Quickshell supports `pragma Singleton` and importing sibling folders. The exact 
 ### 14.2 Audio service
 
 ```qml
-
+// services/Audio.qml
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -498,7 +503,7 @@ import Quickshell.Services.Pipewire
 Singleton {
     id: root
     readonly property PwNode sink: Pipewire.defaultAudioSink
-    readonly property real volume: sink?.audio?.volume ?? 0
+    readonly property real volume: sink?.audio?.volume ?? 0     // 0..1
     readonly property bool muted: sink?.audio?.muted ?? false
     signal changed()
 
@@ -509,21 +514,21 @@ Singleton {
     }
     function toggleMute() { if (sink?.audio) sink.audio.muted = !sink.audio.muted }
 
-    PwObjectTracker { objects: [root.sink] }
+    PwObjectTracker { objects: [root.sink] }        // needed so the node's properties update
     Connections {
         target: root.sink?.audio
-        function onVolumesChanged() { root.changed() }
+        function onVolumeChanged() { root.changed() }
         function onMutedChanged()  { root.changed() }
     }
 }
 ```
 
-The cap at 1.0 (100%) matches the `-l 1` limit used in the key binds. In Quickshell 0.3.2, `PwNodeAudio.volume` emits `volumesChanged`, so the connection uses `onVolumesChanged()`.
+The cap at 1.0 (100%) matches the `-l 1` limit used in the key binds.
 
 ### 14.3 Brightness service
 
 ```qml
-
+// services/Brightness.qml
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -531,9 +536,10 @@ import Quickshell.Io
 
 Singleton {
     id: root
-    property real percent: 0
+    property real percent: 0            // 1..100
     signal changed()
 
+    // "brightnessctl -m" prints: device,class,current,percent%,max
     Process {
         id: reader
         command: ["brightnessctl", "-m"]
@@ -544,9 +550,9 @@ Singleton {
             }
         }
     }
-
+    // re-read whenever the backlight file is written
     FileView {
-        path: "/sys/class/backlight/intel_backlight/brightness"
+        path: "/sys/class/backlight/intel_backlight/brightness"   // use your device name
         watchChanges: true
         onFileChanged: reader.running = true
     }
@@ -567,24 +573,24 @@ File watching catches writes made by `brightnessctl` or any program. If your har
 All the behavior in section 11.2 comes from four flags and two timers.
 
 ```qml
-
+// osd/Osd.qml (logic part)
 import QtQuick
 import Quickshell
 
 Scope {
     id: osd
-    property string last: "v"
-    property bool flashing: false
-    property bool hovering: false
-    property bool dragging: false
+    property string last: "v"           // "v" or "b": the row changed last
+    property bool flashing: false       // compact mode is active
+    property bool hovering: false       // pointer is on the hot zone or the panel
+    property bool dragging: false       // a bar is being dragged
     property bool ready: false
 
     readonly property bool shown: flashing || hovering || dragging
-    readonly property bool both: hovering || dragging
+    readonly property bool both: hovering || dragging     // show both rows
 
     Timer { id: flashTimer; interval: 1600; onTriggered: osd.flashing = false }
     Timer { id: leaveTimer; interval: 450;  onTriggered: osd.hovering = false }
-    Timer { interval: 800; running: true; onTriggered: osd.ready = true }
+    Timer { interval: 800; running: true; onTriggered: osd.ready = true }  // ignore the values read at startup
 
     function flash(k) { last = k; flashing = true; if (!dragging) flashTimer.restart() }
     function enter()  { leaveTimer.stop(); hovering = true }
@@ -602,8 +608,8 @@ The `ready` timer prevents the OSD from popping up every time Quickshell starts 
 ```qml
 PanelWindow {
     id: panel
-    visible: osd.shown || content.opacity > 0
-    anchors.bottom: true
+    visible: osd.shown || content.opacity > 0       // stay alive until the fade ends
+    anchors.bottom: true                            // no left/right anchor: centered
     margins.bottom: 8
     implicitWidth: 340
     implicitHeight: content.implicitHeight
@@ -620,6 +626,7 @@ PanelWindow {
         width: parent.width
         opacity: osd.shown ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 160 } }
+        // background rectangle with the 1px border goes behind this column
 
         OsdRow {
             visible: osd.both || osd.last === "v"
@@ -642,7 +649,7 @@ PanelWindow {
 Each `OsdRow` draws the icon, label, bar and number. The bar is a row of small rectangles:
 
 ```qml
-
+// osd/OsdRow.qml (the bar)
 Row {
     spacing: 2
     Repeater {
@@ -661,7 +668,7 @@ MouseArea {
     onReleased: { osd.dragging = false; osd.leave() }
 }
 WheelHandler { onWheel: e => root.set(value + (e.angleDelta.y > 0 ? 5 : -5)) }
-
+// setFromX(x): root.set(Math.round(x / width * 100))
 ```
 
 The mockup draws a continuous fill clipped into segments, so a partly filled segment is possible. The version above fills whole segments, which looks almost the same.
@@ -671,7 +678,7 @@ Remember: brightness never goes below 1 (the `Brightness.set` function clamps it
 ### 14.6 The hot zone
 
 ```qml
-
+// osd/HotZone.qml
 PanelWindow {
     anchors.bottom: true
     implicitWidth: 280
@@ -679,7 +686,7 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "qs-osd-zone"
-    WlrLayershell.layer: WlrLayer.Top
+    WlrLayershell.layer: WlrLayer.Top            // below the launcher (Overlay)
 
     HoverHandler { onHoveredChanged: hovered ? osd.enter() : osd.leave() }
     WheelHandler { onWheel: e => Audio.setVolume(Audio.volume * 100 + (e.angleDelta.y > 0 ? 5 : -5)) }
@@ -691,6 +698,7 @@ If hovering does not register on a fully transparent window in your setup, give 
 ### 14.7 Key binds in Hyprland
 
 ```ini
+# hyprland.conf
 bindel = , XF86AudioRaiseVolume, exec, wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
 bindel = , XF86AudioLowerVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
 bindl  = , XF86AudioMute,        exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
@@ -722,17 +730,21 @@ bindel = , XF86MonBrightnessDown, exec, brightnessctl set 5%-
 ## 16. Testing (OSD)
 
 ```
+# audio state and control
 wpctl status
 wpctl get-volume @DEFAULT_AUDIO_SINK@
 wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+
 wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
 
+# brightness
 ls /sys/class/backlight
 brightnessctl -m
 brightnessctl set 5%+
 
+# which key names does the keyboard send?
 wev
 
+# external monitors
 ddcutil detect
 ```
 
@@ -769,3 +781,465 @@ Each `wpctl` or `brightnessctl` command that changes a value should make the OSD
 | The panel stays open after dragging | The `dragging` flag was not cleared on release. Reset it on release and also when the mouse area loses the grab |
 | No blur behind the panel | The layer rule namespace does not match `qs-osd`, or blur is disabled in `decoration` |
 | Brightness values jump around | The backlight is non-linear. Use the perceptual curve option in `brightnessctl`, or map the slider to the curve yourself |
+
+---
+
+# Part 3: Wallpaper Picker
+
+## 18. Wallpaper picker overview and behavior
+
+The wallpaper picker is a small panel in the **center of the screen** that contains nothing but image previews. There is no text in it: no title, no path, no file names, no counter and no key hints. The picture is the interface.
+
+Its main idea is **live preview**. The real desktop wallpaper behind the panel changes as you move the selection, so you judge each wallpaper where it will actually be used. You then either apply the choice or cancel and the old wallpaper returns.
+
+### 18.1 Ways to open and close
+
+| Action | Result |
+| --- | --- |
+| Press **W** (mockup) or **Super+W** (real system) | Opens the picker |
+| Click the **Open wallpaper picker** button in the mockup's lab area | Opens the picker (mockup only) |
+| **Enter** | Applies the selected wallpaper and closes |
+| Click on a thumbnail | Selects and applies that wallpaper, and closes |
+| **Esc** | Closes and reverts to the wallpaper that was active before |
+| Click anywhere outside the panel | Closes and reverts |
+
+In the mockup the **W** key is ignored when you hold Ctrl, Alt, Super or Shift, and when you are typing in a text field.
+
+### 18.2 Layout
+
+- A single horizontal row of 16:9 thumbnails inside a centered panel, at most 720px wide (or 94% of the screen on narrow screens).
+- Each thumbnail is about 180px wide with a 12px gap. The row has extra space on both ends, so even the first and last thumbnail can be scrolled to the exact center.
+- There is no dimming layer. The desktop stays fully visible around the panel, because it is the preview.
+- When it opens, the currently active wallpaper is already centered, with no scrolling animation.
+
+### 18.3 Selection and live preview
+
+- The **selected** thumbnail is at full brightness, slightly enlarged (about 8%) and has a white 2px border.
+- All other thumbnails are dimmed to 50% opacity.
+- The thumbnail of the **currently applied** wallpaper has a small white square in its top-right corner. This is the only marker, and it is not text.
+- Every time the selection changes, the real desktop behind switches to that wallpaper with a 0.35 second crossfade. This is a preview only. Nothing is saved yet.
+- A fast sequence of changes simply crossfades from wherever the screen currently is.
+
+### 18.4 Browsing
+
+| Input | Result |
+| --- | --- |
+| Left or Up arrow | Previous wallpaper. After the first one it wraps to the last |
+| Right or Down arrow | Next wallpaper. After the last one it wraps to the first |
+| **R** | Selects a random wallpaper (preview only, not applied) |
+| Mouse move over a thumbnail | Selects that thumbnail and previews it |
+| Scrolling | The row scrolls so the keyboard selection stays in the center |
+
+Two details matter:
+
+- **Keyboard selection scrolls the row** (smoothly) to keep the selected thumbnail centered.
+- **Mouse selection does not scroll the row.** If it did, the thumbnails would slide under the pointer, which would select the next one, which would scroll again, and the row would run away. Hovering only changes the selection and the preview.
+
+### 18.5 Apply and revert
+
+- **Apply** (Enter or click) makes the previewed wallpaper the current one, stores the choice, and closes the picker. The marker square moves to it the next time the picker opens.
+- **Revert** (Esc or a click outside) switches the desktop back to the wallpaper that was current when you opened the picker.
+- The choice is remembered. The mockup stores it in the browser's local storage under the key `apriell.wp`, so it survives a page reload. A real system stores it in a file (section 21.2).
+
+### 18.6 Interaction with the rest of the shell
+
+- Opening the picker closes the launcher, the calendar, the window menu, the hover popovers and the notification history.
+- Opening the launcher closes the picker.
+- The picker and the launcher share the same layer height. The volume and brightness OSD sits above both, so a media key still shows the OSD while the picker is open.
+- The picker does not use the notification system and adds nothing to the top bar.
+
+### 18.7 Sample data in the mockup
+
+The mockup cannot load image files, so it generates eight monochrome wallpapers from CSS: Static (the original desktop background), Grid, Dunes, Scanlines, Rings, Halftone, Diagonal and Fog. Their names exist in the data but are never shown. On a real system the list comes from the files in your wallpaper folder.
+
+## 19. Visual specification (wallpaper picker)
+
+| Token | Value |
+| --- | --- |
+| Panel | Centered, width `min(720px, 94vw)`, background `rgba(10,10,10,.9)` with 12px backdrop blur, 1px `rgba(255,255,255,.16)` border, no rounding, soft shadow |
+| Panel entrance | Fade and 6px downward settle with a slight scale, 0.18s |
+| Row padding | 24px top and bottom. Side padding is half the panel width minus half a thumbnail, so the ends can center |
+| Thumbnail | Width `min(180px, 42vw)`, 16:9, 1px `rgba(255,255,255,.16)` border, gap 12px |
+| Unselected | Opacity 0.5 |
+| Selected | Opacity 1, scale 1.08, border `#ffffff` plus a 1px white shadow (appears as a 2px white border), 0.18s transition |
+| Current marker | 6px white square, 5px from the top and right edge of the thumbnail |
+| Desktop crossfade | Two full-screen layers stacked behind the page, opacity transition 0.35s |
+| Layer order | Wallpaper behind everything, picker at the same level as the launcher, OSD above both |
+
+## 20. What the system must provide first (wallpaper picker)
+
+Items marked **must** are required. Items marked **should** are needed for specific behaviors. Items marked **optional** are polish.
+
+### 20.1 Core platform (must)
+
+1. **Hyprland and Quickshell**, as in section 4.1.
+2. **A wallpaper folder with images**, for example `~/Pictures/Wallpapers`. Use formats Qt can read: PNG, JPEG and WebP are safe choices. Check that your Qt build can read any other format you plan to use.
+3. **Quickshell draws the wallpaper itself.** Instead of running a separate wallpaper program, Quickshell owns the background. This is what makes live preview and the crossfade possible. It needs one background-layer window per monitor (section 21.3).
+
+### 20.2 Remove other wallpaper programs (must)
+
+Only one program should paint the background. Stop and remove `hyprpaper`, `swww` (or its renamed successor), `swaybg`, and any wallpaper feature of other shells, and remove their `exec-once` lines. Otherwise two surfaces fight over the background and the picker's changes may be hidden.
+
+Also tell Hyprland not to draw its own default wallpaper in the gaps while Quickshell loads. In `hyprland.conf`:
+
+```ini
+misc {
+    force_default_wallpaper = 0
+    disable_hyprland_logo = true
+}
+```
+
+Set the compositor's plain background color to your theme's near-black as well, so a Quickshell restart does not flash a different color. The option name is `background_color` in the `misc` section in current releases, but check the Hyprland wiki for your version.
+
+### 20.3 Performance (should)
+
+- **Decode images at a small size.** A 4K wallpaper is large. For thumbnails, ask Qt to decode at roughly 2x the displayed size (`sourceSize`), not the full image. For the desktop, decode at the monitor's pixel size, not the original. Without this, scrolling through the picker can be slow and use a lot of memory.
+- **Load images asynchronously**, and keep showing the old wallpaper until the new one has finished loading (section 21.3). Otherwise fast browsing shows black flashes.
+- **Optional thumbnail cache.** If a large folder is still slow, generate small thumbnails once into `~/.cache/` with ImageMagick or `libvips` and read those in the picker.
+
+### 20.4 Keyboard and input (must)
+
+- The picker window must be allowed to take keyboard focus (exclusive keyboard focus on its layer-shell surface), or the arrow keys and Enter go to the app underneath.
+- A Hyprland key bind and a Quickshell IPC handler to open it (section 21.6). Check that **Super+W** is not already used in your config. Some setups use it for closing a window or opening a browser.
+
+### 20.5 Storage (should)
+
+- A small state file for the chosen wallpaper path, for example `~/.local/state/apriell/wallpaper`. The folder must exist and be writable. Without it, the wallpaper resets on every login.
+
+### 20.6 Appearance (should)
+
+- A layer rule for blur on the picker namespace (`qs-wallpaper`), as for the launcher (section 7).
+- Do **not** put a blur rule on the background wallpaper window.
+
+### 20.7 Optional
+
+- **Per-monitor wallpapers.** The mockup has one screen and one wallpaper. Decide whether every monitor shows the same image (simplest) or each has its own.
+- **Color theming from the wallpaper** (tools such as `matugen` or `pywal`). Not needed for a fixed monochrome theme, and not part of the mockup.
+- **Animated or video wallpapers.** Not covered by this design.
+
+## 21. How to develop it (Quickshell)
+
+The snippets are sketches of the structure. Quickshell is still changing, so check the module and property names against the documentation for your installed version.
+
+### 21.1 Architecture
+
+- A **Wallpaper service** (a singleton) holds the list of files, the **current** (applied) wallpaper, and the **preview** (temporary) wallpaper. The wallpaper actually shown is `preview` if it is set, otherwise `current`.
+- A **background window** per monitor draws the shown wallpaper with a crossfade.
+- The **picker window** only changes `preview` while browsing, and calls `apply` or `revert` when it closes.
+
+This keeps the picker simple, and it means live preview is nothing special: it is just setting `preview`.
+
+Suggested files:
+
+```
+~/.config/quickshell/
+  services/Wallpaper.qml     # singleton: files, current, preview, apply(), revert()
+  wallpaper/Background.qml   # one background-layer window per monitor, crossfade
+  wallpaper/Picker.qml       # the centered carousel
+```
+
+### 21.2 Service
+
+```qml
+// services/Wallpaper.qml
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Qt.labs.folderlistmodel
+
+Singleton {
+    id: root
+    readonly property string dir: Quickshell.env("HOME") + "/Pictures/Wallpapers"
+    readonly property string stateFile: Quickshell.env("HOME") + "/.local/state/apriell/wallpaper"
+
+    property var files: []              // absolute paths, sorted by name
+    property string current: ""         // applied
+    property string preview: ""         // temporary, "" when not previewing
+    readonly property string shown: preview !== "" ? preview : current
+
+    function apply(path) { current = path; preview = ""; save() }
+    function revert()    { preview = "" }
+
+    FolderListModel {
+        id: folder
+        folder: "file://" + root.dir
+        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp"]
+        showDirs: false
+        sortField: FolderListModel.Name
+        onStatusChanged: if (status === FolderListModel.Ready) {
+            const list = []
+            for (let i = 0; i < count; i++) list.push(get(i, "filePath"))
+            root.files = list
+            if (root.current === "" && list.length) root.current = list[0]
+        }
+    }
+    // load and save the choice with a FileView or a small Process, see the Quickshell docs
+}
+```
+
+The saved path must be read at startup before the first wallpaper is drawn, so the desktop does not flash the first file and then jump.
+
+### 21.3 Background window with crossfade
+
+One window per monitor, on the **Background** layer, behind all other windows.
+
+```qml
+// wallpaper/Background.qml
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+
+Variants {
+    model: Quickshell.screens
+    PanelWindow {
+        required property var modelData
+        screen: modelData
+        anchors { top: true; left: true; right: true; bottom: true }
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Background
+        WlrLayershell.namespace: "qs-wallpaper-bg"
+        color: "#0d0d0d"
+
+        Item {
+            id: stack
+            anchors.fill: parent
+            property int front: 0          // which image is visible
+            property int pending: -1       // which image is loading
+
+            function show(path) {
+                const i = front === 0 ? 1 : 0
+                pending = i
+                (i === 0 ? img0 : img1).source = path ? "file://" + path : ""
+            }
+            Connections { target: Wallpaper; function onShownChanged() { stack.show(Wallpaper.shown) } }
+            Component.onCompleted: show(Wallpaper.shown)
+
+            Repeater {
+                model: 2
+                Image {
+                    id: img
+                    required property int index
+                    anchors.fill: parent
+                    asynchronous: true
+                    fillMode: Image.PreserveAspectCrop
+                    sourceSize: Qt.size(modelData.width * modelData.devicePixelRatio,
+                                        modelData.height * modelData.devicePixelRatio)
+                    opacity: stack.front === index ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: 350 } }
+                    // flip only when the new image is ready, so there are no black flashes
+                    onStatusChanged: if (status === Image.Ready && stack.pending === index) {
+                        stack.front = index; stack.pending = -1
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+In real code you would give the two images ids so `show()` can address them directly. The idea is: load the new image into the hidden one, and swap only when it is ready.
+
+### 21.4 Picker window
+
+```qml
+// wallpaper/Picker.qml
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Wayland
+
+Scope {
+    id: picker
+    property bool open: false
+    property int selected: 0
+
+    function openPicker() { selected = Math.max(0, Wallpaper.files.indexOf(Wallpaper.current)); open = true }
+    function close(apply) {
+        open = false
+        if (apply) Wallpaper.apply(Wallpaper.files[selected]); else Wallpaper.revert()
+    }
+    function select(i, scroll) {
+        const n = Wallpaper.files.length
+        selected = (i + n) % n
+        Wallpaper.preview = Wallpaper.files[selected]
+        if (scroll) strip.scrollTo(selected)        // see below
+    }
+
+    PanelWindow {
+        visible: picker.open
+        anchors { top: true; left: true; right: true; bottom: true }
+        margins.top: 30                                  // below the bar
+        color: "transparent"
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.namespace: "qs-wallpaper"
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+
+        MouseArea { anchors.fill: parent; onClicked: picker.close(false) }   // click outside: revert
+
+        Rectangle {
+            id: panel
+            anchors.centerIn: parent
+            width: Math.min(720, parent.width * 0.94)
+            height: 180 * 9 / 16 + 48
+            color: "#e60a0a0a"
+            border.color: "#29ffffff"
+            MouseArea { anchors.fill: parent }           // swallow clicks inside the panel
+
+            ListView {
+                id: strip
+                anchors.fill: parent
+                orientation: ListView.Horizontal
+                spacing: 12
+                leftMargin: (width - 180) / 2
+                rightMargin: (width - 180) / 2
+                model: Wallpaper.files
+                focus: true
+                Keys.onPressed: e => {
+                    if (e.key === Qt.Key_Left  || e.key === Qt.Key_Up)    picker.select(picker.selected - 1, true)
+                    else if (e.key === Qt.Key_Right || e.key === Qt.Key_Down) picker.select(picker.selected + 1, true)
+                    else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) picker.close(true)
+                    else if (e.key === Qt.Key_Escape) picker.close(false)
+                    else if (e.key === Qt.Key_R) picker.select(Math.floor(Math.random() * model.length), true)
+                }
+                function scrollTo(i) { scrollAnim.to = i * (180 + 12) - leftMargin; scrollAnim.restart() }
+                NumberAnimation { id: scrollAnim; target: strip; property: "contentX"; duration: 180 }
+
+                delegate: Item {
+                    required property int index
+                    required property string modelData
+                    width: 180; height: 101
+                    scale: picker.selected === index ? 1.08 : 1
+                    opacity: picker.selected === index ? 1 : 0.5
+                    Behavior on scale { NumberAnimation { duration: 180 } }
+                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                    Image {
+                        anchors.fill: parent
+                        source: "file://" + modelData
+                        asynchronous: true
+                        fillMode: Image.PreserveAspectCrop
+                        sourceSize: Qt.size(360, 203)            // decode small
+                    }
+                    Rectangle {                                   // selection border
+                        anchors.fill: parent; color: "transparent"
+                        border.width: picker.selected === index ? 2 : 1
+                        border.color: picker.selected === index ? "#ffffff" : "#29ffffff"
+                    }
+                    Rectangle {                                   // current marker
+                        visible: modelData === Wallpaper.current
+                        width: 6; height: 6; color: "#ffffff"
+                        anchors { right: parent.right; top: parent.top; margins: 5 }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onPositionChanged: if (picker.selected !== index) picker.select(index, false)  // hover never scrolls
+                        onClicked: { picker.select(index, false); picker.close(true) }
+                    }
+                }
+            }
+        }
+    }
+
+    IpcHandler {
+        target: "wallpaper"
+        function toggle(): void { picker.open ? picker.close(false) : picker.openPicker() }
+        function random(): void { picker.openPicker(); picker.select(Math.floor(Math.random() * Wallpaper.files.length), true) }
+    }
+}
+```
+
+Points to keep when you adapt it:
+
+- **Hover must not scroll.** `select(index, false)` is used for hover, and only keyboard moves call the scroll animation.
+- **Keyboard focus** needs the exclusive keyboard focus setting on the window, and `focus: true` on the list.
+- **First scroll on open** should be instant. Set `contentX` directly when opening instead of running the animation.
+- **Close on any outside click**, but not inside the panel (the empty `MouseArea` over the panel swallows those clicks).
+
+### 21.5 Preview on slow disks
+
+Browsing quickly loads many large images. To keep it smooth:
+
+- Show the new wallpaper only when it is ready (done by the `pending` logic in section 21.3).
+- Optionally wait about 60 ms after the last selection change before setting `preview`, so scrolling past ten wallpapers loads one or two.
+- Decode at the screen size (already done by `sourceSize`).
+
+### 21.6 Key bind
+
+```ini
+# hyprland.conf
+bind = SUPER, W, exec, qs ipc call wallpaper toggle
+```
+
+Pick another key if **Super+W** is taken. The Super key alone is already used for the launcher, and combinations like Super+W do not trigger it.
+
+### 21.7 Layer rules and multiple monitors
+
+- Add a blur layer rule for `qs-wallpaper` only. The syntax depends on your Hyprland version, so use the wiki.
+- For several monitors, show the picker on the focused monitor, and either apply the choice to all monitors or only to that one. If each monitor has its own wallpaper, make `current` and `preview` a map keyed by monitor name.
+
+## 22. Mockup versus real system (wallpaper picker)
+
+| Area | Mockup | Real implementation |
+| --- | --- | --- |
+| Wallpapers | 8 generated CSS patterns | Image files in your wallpaper folder |
+| Opening | The W key and a lab button | Super+W through Hyprland and Quickshell IPC |
+| Desktop behind the panel | A fixed full-screen CSS layer with two crossfading layers | A background-layer Quickshell window per monitor |
+| Preview | Instant (CSS) | Loads the image first, then crossfades |
+| Thumbnails | The same CSS pattern | Small decoded copies of the files |
+| Saving | Browser local storage | A state file, read at startup |
+| Names and metadata | Not shown | Not shown |
+| Monitors | One screen | Per monitor or focused monitor |
+
+## 23. Testing (wallpaper picker)
+
+```
+# are there wallpapers in the folder, and is it readable?
+ls -lh ~/Pictures/Wallpapers
+
+# is another wallpaper daemon still running?
+pgrep -a "hyprpaper|swww|swaybg"
+
+# open and close the picker without the keyboard
+qs ipc call wallpaper toggle
+
+# pick a random wallpaper
+qs ipc call wallpaper random
+
+# was the choice saved?
+cat ~/.local/state/apriell/wallpaper
+```
+
+### Acceptance checklist
+
+- [ ] Super+W opens the picker in the center of the screen, with the current wallpaper centered.
+- [ ] The panel contains only images: no title, names, counters or hints.
+- [ ] Left, Up, Right and Down move the selection, wrap at the ends, and keep the selection centered.
+- [ ] Each selection change shows the wallpaper on the real desktop with a crossfade.
+- [ ] Moving the mouse over a thumbnail previews it **without** scrolling the row.
+- [ ] Enter and a click on a thumbnail apply the wallpaper and close the picker.
+- [ ] Esc and a click outside the panel close it and restore the previous wallpaper.
+- [ ] `R` previews a random wallpaper without applying it.
+- [ ] The current wallpaper has the small white square, and no other thumbnail does.
+- [ ] The chosen wallpaper is still there after a Quickshell reload and after logging in again.
+- [ ] No black flash or Hyprland default wallpaper appears while browsing or restarting Quickshell.
+- [ ] Opening the picker closes the launcher and the notification history, and the reverse.
+- [ ] Pressing a volume or brightness key while the picker is open still shows the OSD.
+- [ ] Scrolling through a folder of large 4K images stays smooth.
+
+## 24. Troubleshooting (wallpaper picker)
+
+| Symptom | Likely cause and fix |
+| --- | --- |
+| The desktop never changes | Another program owns the background (hyprpaper, swww, swaybg). Stop it and remove its `exec-once` line |
+| Black desktop after login | The saved path is empty or wrong, or the folder is empty. Check the state file and the folder |
+| Hyprland's default wallpaper flashes | `force_default_wallpaper` is not set to 0, or the compositor background color is not your theme's dark color |
+| Picker does not open | The IPC target name does not match, or the bind is missing. Test `qs ipc call wallpaper toggle` first |
+| Arrow keys do nothing | The window does not have keyboard focus. Set exclusive keyboard focus and `focus: true` on the list |
+| The row runs away when the mouse is over it | Hover is calling the scroll function. Hover must only change the selection |
+| Slow or stuttering browsing | Images are decoded at full size. Set `sourceSize` and load asynchronously, or generate a thumbnail cache |
+| Black flash between wallpapers | The old image is hidden before the new one has loaded. Swap only when the status is Ready |
+| Super+W does something else | The key is already bound elsewhere in your config. Remove the old bind or choose another key |
+| A file does not appear | Unsupported format or wrong extension filter. Add the extension to the name filters and check Qt can read it |
+| Click outside does not close it | The full-screen transparent window is missing its click area, or the panel's click area is too large |

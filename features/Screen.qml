@@ -25,4 +25,8 @@ Scope {
     Apriell.ScreenshotSelector {
         modelData: root.modelData
     }
+
+    Apriell.WallpaperPicker {
+        modelData: root.modelData
+    }
 }

@@ -126,9 +126,12 @@ svg.i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .hint{margin:14px 12px 0;color:var(--sub);font-weight:400;font-size:12px;line-height:1.6;max-width:640px}
 #tip{position:fixed;pointer-events:none;background:#111;border:1px solid var(--overlay);padding:6px 9px;font-size:12px;opacity:0;transition:opacity .12s;z-index:9;white-space:pre}
 
+/* =================== NOTIFICATIONS =================== */
+/* bell pill */
 #nb.hot{background:var(--hi);color:var(--mantle);font-weight:700}
 #nb.hot:hover{background:#d4d4d4}
 
+/* lab (style picker + triggers) */
 .lab{margin:18px 12px 60px;max-width:780px;display:grid;gap:10px}
 .l-t{color:var(--sub);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;margin-top:6px}
 .l-row{display:flex;flex-wrap:wrap;gap:6px}
@@ -146,6 +149,7 @@ svg.i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .l-ut{display:flex;gap:6px}
 .l-ut .l-tg{min-width:0;flex-direction:row;align-items:center;padding:8px 12px}
 
+/* toast container */
 #ntf{position:fixed;z-index:20;pointer-events:none;display:flex;flex-direction:column}
 .nt{pointer-events:auto;position:relative;background:#111;color:var(--text);border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 32px rgba(0,0,0,.55);overflow:hidden;cursor:pointer;min-width:0;transition:opacity .18s ease,transform .18s ease}
 .nt.out{opacity:0;pointer-events:none}
@@ -169,6 +173,7 @@ svg.i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .n-more{color:var(--sub);font-size:10.5px;font-weight:400;flex:none}
 .n-fl{flex:1}
 
+/* ---- style 2 : edge drawer rail ---- */
 #ntf[data-s="2"]{top:30px;right:0;bottom:0;width:360px;gap:1px;overflow:hidden;transition:right .22s ease}
 #ntf[data-s="2"] .nt{flex:none;border:0;border-left:3px solid rgba(255,255,255,.3);box-shadow:none;background:rgba(10,10,10,.94);backdrop-filter:blur(12px)}
 #ntf[data-s="2"] .nt.u1{border-left-color:rgba(255,255,255,.75)}
@@ -176,6 +181,7 @@ svg.i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #ntf[data-s="2"] .nt.out{transform:translateX(100%)}
 @keyframes n2{from{transform:translateX(100%)}}
 
+/* critical (inverted) — keep AFTER the per-style rules */
 #ntf[data-s] .nt.u2{background:var(--hi);color:var(--mantle);border-color:var(--hi);backdrop-filter:none}
 #ntf[data-s="2"] .nt.u2{border-left:3px solid var(--mantle)}
 #ntf[data-s] .nt.u2 :is(.n-ap,.n-tm,.n-bd,.n-x,.n-tt,.n-ts,.n-lv,.n-pl,.n-more,.n-asc){color:#1a1a1a}
@@ -187,6 +193,7 @@ svg.i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #ntf[data-s] .nt.u2 .n-pg i,#ntf[data-s] .nt.u2 .n-pb i{background:var(--mantle)}
 #ntf[data-s] .nt.u2 .n-ap::before{content:"";display:inline-block;width:6px;height:6px;background:currentColor;margin-right:6px;animation:pl 1.2s infinite}
 
+/* history drawer */
 #hist{position:fixed;z-index:21;display:flex;flex-direction:column;overflow:hidden;background:#111;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 32px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease}
 #hist[data-s="2"]{top:30px;right:0;bottom:0;width:360px;transform:translateX(100%);border-width:0 0 0 1px;box-shadow:none;background:rgba(10,10,10,.97);backdrop-filter:blur(12px)}
 #hist.show{opacity:1;transform:none;pointer-events:auto}
@@ -206,6 +213,7 @@ body.hopen #ntf[data-s="2"]{right:360px}
 .h-it .n-bd{padding:2px 0 0}
 .h-empty{color:var(--sub);font-weight:400;font-size:11.5px;padding:14px 10px}
 
+/* =================== LAUNCHER (left drawer) =================== */
 #lc{position:fixed;inset:30px 0 0 0;z-index:30;display:none;background:rgba(0,0,0,.42)}
 #lc.show{display:block}
 .lc-p{position:absolute;top:0;left:0;bottom:0;width:min(340px,92vw);display:flex;flex-direction:column;overflow:hidden;background:rgba(10,10,10,.94);backdrop-filter:blur(12px);border-right:1px solid rgba(255,255,255,.16);animation:lcl .2s cubic-bezier(.2,.8,.2,1)}
@@ -227,6 +235,7 @@ body.hopen #ntf[data-s="2"]{right:360px}
 .lc-ft b{color:var(--text);font-weight:600}
 .lc-em{color:var(--sub);font-weight:400;padding:14px 10px}
 
+/* =================== OSD (volume + brightness) =================== */
 #osdz{position:fixed;z-index:25;bottom:0;left:0;right:0;margin:0 auto;width:min(280px,60vw);height:8px}
 #osd{position:fixed;z-index:32;bottom:8px;left:0;right:0;margin:0 auto;width:min(340px,92vw);background:rgba(10,10,10,.94);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.16);border-bottom:0;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .16s,transform .2s cubic-bezier(.2,.8,.2,1)}
 #osd.show{opacity:1;transform:none;pointer-events:auto}
@@ -240,6 +249,19 @@ body.hopen #ntf[data-s="2"]{right:360px}
 .os-t i{position:absolute;inset:0 auto 0 0;background:var(--hi)}
 .os-r.mu .os-t i{opacity:.25}
 .os-p{width:36px;text-align:right;font-variant-numeric:tabular-nums}
+/* =================== WALLPAPER PICKER =================== */
+#wp{position:fixed;inset:0;z-index:-1;background:#0d0d0d}
+.wpl{position:absolute;inset:0;opacity:0;transition:opacity .35s}
+#wpk{position:fixed;inset:30px 0 0 0;z-index:30;display:none}
+#wpk.show{display:flex;align-items:center;justify-content:center}
+@keyframes wpin{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+.wp-p{width:min(720px,94vw);background:rgba(10,10,10,.9);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 32px rgba(0,0,0,.55);animation:wpin .18s ease}
+.wp-st{display:flex;gap:12px;overflow-x:auto;padding:24px calc(50% - min(90px,21vw));scrollbar-width:none}
+.wp-t{flex:none;width:min(180px,42vw);cursor:pointer;opacity:.5;transition:opacity .15s,transform .18s}
+.wp-t.on{opacity:1;transform:scale(1.08)}
+.wp-th{position:relative;aspect-ratio:16/9;border:1px solid rgba(255,255,255,.16)}
+.wp-t.on .wp-th{border-color:#fff;box-shadow:0 0 0 1px #fff}
+.wp-t.cur .wp-th::after{content:"";position:absolute;right:5px;top:5px;width:6px;height:6px;background:#fff}
 </style>
 </head>
 <body>
@@ -258,7 +280,7 @@ body.hopen #ntf[data-s="2"]{right:360px}
     <div class="pill pwr" id="pwr"></div>
   </div>
 </div></div>
-<p class="hint">Interactive mockup. Click workspaces, click the clock for the calendar, hover Bluetooth, Wi-Fi, the battery or the power button for details, click the window title for its menu. The bell opens the notification history. Fire the triggers below to see the notifications. Tap the Super key (Windows key) or click the grid icon for the launcher. Use the volume and brightness keys of your keyboard (or Shift+arrows), or hover the bottom edge. Esc closes popups.</p>
+<p class="hint">Interactive mockup. Click workspaces, click the clock for the calendar, hover Bluetooth, Wi-Fi, the battery or the power button for details, click the window title for its menu. The bell opens the notification history. Fire the triggers below to see the notifications. Tap the Super key (Windows key) or click the grid icon for the launcher. Use the volume and brightness keys of your keyboard (or Shift+arrows), or hover the bottom edge. Wallpaper picker: W. Esc closes popups.</p>
 
 <section class="lab" id="lab">
   <div class="l-t">Launcher</div>
@@ -267,6 +289,9 @@ body.hopen #ntf[data-s="2"]{right:360px}
   <div class="l-t">Volume + brightness OSD (not in the bar, not a notification)</div>
   <div class="l-row" id="osb"></div>
   <div class="l-d">The keyboard media keys (XF86AudioRaiseVolume, XF86AudioLowerVolume, XF86AudioMute, XF86MonBrightnessUp, XF86MonBrightnessDown) show a compact OSD at the bottom edge for 1.6s, and holding a key repeats. Browsers and operating systems often keep these keys for themselves, so the fallback here is Shift+Up/Down for volume, Shift+Left/Right for brightness, and Shift+M for mute. Hover the bottom-center edge to open both sliders: scroll, drag, or click the speaker to mute.</div>
+  <div class="l-t">Wallpaper picker</div>
+  <div class="l-row" id="wpb"></div>
+  <div class="l-d">Arrow keys or hover preview each wallpaper live on the desktop behind. Enter or click applies it, Esc or a click outside reverts, R picks a random one.</div>
   <div class="l-t">Triggers</div>
   <div class="l-row" id="trg"></div>
   <div class="l-t">Utilities</div>
@@ -283,6 +308,8 @@ body.hopen #ntf[data-s="2"]{right:360px}
 <div id="lc"></div>
 <div id="osd" data-m="v"></div>
 <div id="osdz"></div>
+<div id="wp"><div class="wpl"></div><div class="wpl"></div></div>
+<div id="wpk"></div>
 <script>
 const P={
 bt:'<path d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11"/>',
@@ -391,6 +418,7 @@ render();
 $('bt').onclick=()=>{btOn=!btOn;render();buildHP()};
 $('net').onclick=()=>{wfOn=!wfOn;render();buildHP()};
 
+/* ---- Calendar (sample data; real build syncs Google Calendar) ---- */
 var cal=$('cal'),calOpen=false,vy=0,vm=0,selK='',syncAt=Date.now(),syncing=false;
 var pad=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),P2=k=>{const a=k.split('-').map(Number);return new Date(a[0],a[1]-1,a[2])},hm=d=>pad(d.getHours())+':'+pad(d.getMinutes()),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 var HOL={'2026-01-01':'Tahun Baru 2026','2026-01-16':'Isra Mi’raj','2026-02-16':'Cuti Bersama Imlek','2026-02-17':'Tahun Baru Imlek','2026-03-18':'Cuti Bersama Nyepi','2026-03-19':'Hari Raya Nyepi','2026-03-20':'Cuti Bersama Idul Fitri','2026-03-21':'Idul Fitri 1447 H','2026-03-22':'Idul Fitri 1447 H','2026-03-23':'Cuti Bersama Idul Fitri','2026-03-24':'Cuti Bersama Idul Fitri','2026-04-03':'Wafat Yesus Kristus','2026-05-01':'Hari Buruh','2026-05-14':'Kenaikan Yesus Kristus','2026-05-27':'Idul Adha 1447 H','2026-05-28':'Cuti Bersama Idul Adha','2026-05-31':'Hari Raya Waisak','2026-06-01':'Hari Lahir Pancasila','2026-06-16':'Tahun Baru Islam 1448 H','2026-08-17':'Hari Kemerdekaan RI','2026-08-25':'Maulid Nabi Muhammad','2026-12-24':'Cuti Bersama Natal','2026-12-25':'Hari Raya Natal','2027-01-01':'Tahun Baru 2027'};
@@ -453,10 +481,11 @@ document.querySelectorAll('[title]').forEach(el=>{
 </script>
 
 <script>
-
+/* =================== NOTIFICATION SYSTEM (mock) =================== */
 const ntf=$('ntf'),histEl=$('hist');
 let NID=0,active=[],hist=[],nodes=new Map(),histOpen=false,dnd=false,sty=2;
 
+/* u: 0 low · 1 normal · 2 critical (sticky, inverted) · to = timeout ms (0 = sticky) */
 const NT={
  msg:{app:'Discord',ic:'DC',t:'rina',b:'are we still on for the design review at 1? i pushed the new bar mockup',u:1,acts:['Reply','Mute'],to:6500},
  mail:{app:'GitHub',ic:'GH',t:'PR #482 merged',b:'hyprwm/Hyprland · main ← feat/layer-blur',u:0,acts:['Open'],to:5000},
@@ -492,7 +521,7 @@ function dismissAll(){active.slice().forEach(n=>dismiss(n.id))}
 
 function show(n){
  if(!n.fb){hist.unshift(n);if(histOpen)n.read=true;if(hist.length>30)hist.pop();bell();if(histOpen)buildHist()}
- if(dnd&&!n.fb&&n.u<2)return;
+ if(dnd&&!n.fb&&n.u<2)return;           /* Do-not-disturb: history only, critical still shows */
  active.push(n);mount(n);
  if(active.length>4){const o=active.find(a=>a.u<2&&a!==n);if(o)dismiss(o.id)}}
 
@@ -507,16 +536,19 @@ function push(k){
 function act(n,i){const a=n.acts[i];dismiss(n.id);if(a==='Snooze')setTimeout(()=>push('cal'),6000);
  const f=mk('act');f.t=a+' → '+n.app;show(f)}
 
+/* timeouts */
 setInterval(()=>{active.slice().forEach(n=>{if(!n.to||n.hov)return;if(false)return;
  n.left-=100;if(n.left<=0){dismiss(n.id);return}
  const el=nodes.get(n.id),p=el&&el.querySelector('.n-pb i');if(p)p.style.width=(n.left/n.to*100)+'%'})},100);
 
+/* toast interactions */
 ntf.addEventListener('click',e=>{e.stopPropagation();const el=e.target.closest('.nt');if(!el)return;const n=active.find(a=>a.id==el.dataset.id);if(!n)return;
  const b=e.target.closest('[data-a]');if(b&&b.dataset.a==='act'){act(n,+b.dataset.i);return}dismiss(n.id)});
 ntf.addEventListener('contextmenu',e=>{if(e.target.closest('.nt')){e.preventDefault();dismissAll()}});
 ntf.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});
 ntf.addEventListener('auxclick',e=>{if(e.button!==1)return;const el=e.target.closest('.nt');if(!el)return;const n=active.find(a=>a.id==el.dataset.id);if(n&&n.acts)act(n,0);else if(n)dismiss(n.id)});
 
+/* bell + history */
 function bell(){const u=hist.filter(h=>!h.read).length,el=$('nb');el.innerHTML=ic('bell')+(dnd?'DND':u);el.classList.toggle('hot',u>0&&!dnd);el.classList.toggle('off',dnd)}
 function histHTML(){
  let h=`<div class="h-hd">${ic('bell')}<span>Notifications</span><span class="h-sp"></span><span class="h-dnd">DND<button class="sw${dnd?' on':''}" data-a="dnd"><i></i></button></span><button class="cb" data-a="clr">Clear</button></div><div class="h-ls">`;
@@ -536,6 +568,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeHist()});
 
 ntf.dataset.s=2;histEl.dataset.s=2;
 
+/* lab UI */
 $('trg').innerHTML=TG.map(t=>`<button class="l-tg${t[0]=='crit'?' cr':''}" data-k="${t[0]}">${t[1]}<span>${t[2]}</span></button>`).join('');
 $('utl').innerHTML=`<button class="l-tg" data-u="burst">Burst ×5</button><button class="l-tg" data-u="clear">Clear toasts</button><button class="l-tg" data-u="dnd">Toggle DND</button>`;
 $('lab').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;
@@ -547,6 +580,7 @@ $('lab').addEventListener('click',e=>{e.stopPropagation();const b=e.target.close
 bell();
 setTimeout(()=>push('msg'),700);
 
+/* =================== LAUNCHER (mock · left drawer) =================== */
 P.grid='<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>';
 const AP=[['Firefox','FF','Browser'],['Kitty','KT','Terminal'],['Neovim','NV','Editor'],['Spotify','SP','Media'],['Discord','DC','Chat'],['Files','FL','Utility'],['Steam','SM','Games'],['Obsidian','OD','Notes'],['OBS Studio','OB','Media'],['Pavucontrol','PV','Audio'],['System Monitor','BT','System'],['Settings','ST','System']];
 const lc=$('lc');let lq='',lsel=0,lopen=false,lres=[];
@@ -565,7 +599,7 @@ function lcRender(){
   h+=`<div class="lc-it${i===lsel?' on':''}" data-i="${i}"><span class="n-mg">${esc(x.ic)}</span><span class="nm">${esc(x.nm)}</span><span class="md">${esc(x.md)}</span></div>`});
  $('lcl').innerHTML=h||'<div class="lc-em">No matches</div>';
  $('lcc').textContent=/^\s*[=!]/.test(lq)?'':lres.length+'/'+AP.length}
-function lcOpen(){closeCal();closeMenu();closeHist();hp.classList.remove('show');hk='';lq='';lsel=0;lopen=true;lc.classList.add('show');
+function lcOpen(){wpClose();closeCal();closeMenu();closeHist();hp.classList.remove('show');hk='';lq='';lsel=0;lopen=true;lc.classList.add('show');
  lc.innerHTML=`<div class="lc-p"><div class="lc-in"><span class="lc-pr">&gt;</span><input id="lci" placeholder="Search apps · = calc · ! run" autocomplete="off" spellcheck="false"><span class="lc-ct" id="lcc"></span></div><div class="lc-ls" id="lcl"></div><div class="lc-ft"><span><b>↑↓</b> move</span><span><b>↵</b> launch</span><span><b>esc</b> close</span></div></div>`;
  $('lci').focus();lcRender()}
 function lcClose(){lopen=false;lc.classList.remove('show');lc.innerHTML=''}
@@ -590,6 +624,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(e.key==='Meta'&&sup){sup=false;lopen?lcClose():lcOpen()}});
 addEventListener('blur',()=>{sup=false});
 
+/* =================== OSD (mock) =================== */
 P.osdvol='<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>';
 P.osdmute='<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>';
 P.osdbri='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>';
@@ -621,6 +656,38 @@ addEventListener('keydown',e=>{
  if(!m){if(!e.shiftKey||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;m=MF[e.key];if(!m)return}
  e.preventDefault();
  if(m==='m'){if(!e.repeat)osMute()}else osStep(m[0],m[1])});
+/* =================== WALLPAPER PICKER (mock) =================== */
+const W=[
+ ['static','Static','radial-gradient(900px 500px at 20% 10%,#2a2a2a 0,transparent 60%),radial-gradient(800px 500px at 85% 90%,#1c1c1c 0,transparent 60%),#0d0d0d'],
+ ['grid','Grid','linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/32px 32px,#0b0b0b'],
+ ['dunes','Dunes','radial-gradient(ellipse 90% 30% at 25% 100%,#343434 49%,transparent 50%),radial-gradient(ellipse 80% 22% at 80% 100%,#202020 49%,transparent 50%),linear-gradient(#0a0a0a,#1c1c1c)'],
+ ['scanlines','Scanlines','repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 4px),radial-gradient(700px 400px at 50% 40%,#2c2c2c,#0a0a0a)'],
+ ['rings','Rings','repeating-radial-gradient(circle at 70% 40%,rgba(255,255,255,.09) 0 1px,transparent 1px 22px),#0c0c0c'],
+ ['halftone','Halftone','radial-gradient(circle,rgba(255,255,255,.18) 1.2px,transparent 1.6px) 0 0/14px 14px,linear-gradient(135deg,#1c1c1c,#090909)'],
+ ['diagonal','Diagonal','repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 2px,transparent 2px 14px),#0e0e0e'],
+ ['fog','Fog','linear-gradient(160deg,#3a3a3a,#0a0a0a 60%)']
+];
+const wk=$('wpk'),wl=[...document.querySelectorAll('#wp .wpl')];let wf=0,wc=0,wi=0,wd=-1,wo=false;
+try{const v=+localStorage.getItem('apriell.wp');if(v>=0&&v<W.length)wc=v}catch(e){}
+function wpBg(i){if(i===wd)return;wd=i;const n=wl[wf^1];n.style.background=W[i][2];n.style.opacity=1;wl[wf].style.opacity=0;wf^=1}
+wpBg(wc);
+function wpSel(i,m){wi=(i+W.length)%W.length;
+ wk.querySelectorAll('.wp-t').forEach((n,k)=>n.classList.toggle('on',k===wi));
+ const on=wk.querySelector('.wp-t.on');if(on&&m!=='m')on.scrollIntoView({inline:'center',block:'nearest',behavior:m==='i'?'auto':'smooth'});wpBg(wi)}
+function wpOpen(){lcClose();closeCal();closeMenu();closeHist();hp.classList.remove('show');hk='';wo=true;wk.classList.add('show');
+ wk.innerHTML=`<div class="wp-p"><div class="wp-st">${W.map((w,i)=>`<div class="wp-t${i===wc?' cur':''}" data-i="${i}"><div class="wp-th" style="background:${w[2]}"></div></div>`).join('')}</div></div>`;
+ wpSel(wc,'i')}
+function wpClose(){if(!wo)return;wo=false;wk.classList.remove('show');wk.innerHTML='';wpBg(wc)}
+function wpApply(){wc=wi;try{localStorage.setItem('apriell.wp',wc)}catch(e){}wo=false;wk.classList.remove('show');wk.innerHTML=''}
+wk.addEventListener('click',e=>{e.stopPropagation();const t=e.target.closest('.wp-t');if(t){wpSel(+t.dataset.i);wpApply();return}if(e.target===wk)wpClose()});
+wk.addEventListener('mousemove',e=>{const t=e.target.closest('.wp-t');if(t&&+t.dataset.i!==wi)wpSel(+t.dataset.i,'m')});
+addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+ if(!wo){if(e.key==='w'){e.preventDefault();wpOpen()}return}
+ const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
+ if(d){e.preventDefault();wpSel(wi+d)}else if(e.key==='Enter'){e.preventDefault();wpApply()}else if(e.key==='Escape')wpClose();else if(e.key==='r')wpSel(Math.floor(Math.random()*W.length))});
+$('wpb').innerHTML='<button class="l-tg" id="wpo">Open wallpaper picker<span>W key · Super+W on Hyprland</span></button>';
+$('wpo').onclick=e=>{e.stopPropagation();wpOpen()};
 </script>
 </body>
 </html>

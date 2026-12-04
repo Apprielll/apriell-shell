@@ -7,6 +7,7 @@ singleton Launcher 1.0 core/Launcher.qml
 singleton Audio 1.0 core/Audio.qml
 singleton Brightness 1.0 core/Brightness.qml
 singleton Screenshot 1.0 core/Screenshot.qml
+singleton Wallpaper 1.0 core/Wallpaper.qml
 Bar 1.0 features/topbar/Bar.qml
 NotificationOverlay 1.0 features/notifications/NotificationOverlay.qml
 AppDrawer 1.0 features/launcher/AppDrawer.qml
@@ -14,3 +15,5 @@ Osd 1.0 features/osd/Osd.qml
 OsdRow 1.0 features/osd/OsdRow.qml
 Screen 1.0 features/Screen.qml
 ScreenshotSelector 1.0 features/ScreenshotSelector.qml
+WallpaperBackground 1.0 features/WallpaperBackground.qml
+WallpaperPicker 1.0 features/WallpaperPicker.qml

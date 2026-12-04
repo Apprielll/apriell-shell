@@ -100,7 +100,7 @@ Scope {
         color: "transparent"
         visible: osd.onFocusedScreen && (osd.shown || surface.opacity > 0.01)
         WlrLayershell.namespace: "apriell-osd"
-        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
         HoverHandler {
