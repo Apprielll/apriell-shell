@@ -5,7 +5,7 @@ name = "Apriell desktop integrations"
 source = "nvimrl/"
 target = "${XDG_CONFIG_HOME}/nvimrl/"
 install = "copy-tree"
-notes = "Standalone NVIM_APPNAME profile; includes its monochrome colorscheme and plugin lockfile."
+notes = "Standalone NVIM_APPNAME profile; includes its Apriell colorscheme and plugin lockfile."
 
 [spotify]
 source = "spicetify/Themes/apriell/"

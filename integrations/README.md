@@ -7,7 +7,7 @@ future Apriell setup or install command.
 ## Contents
 
 - `nvimrl/` is the complete `NVIM_APPNAME=nvimrl` Neovim profile, including the
-  standalone monochrome colorscheme and plugin lockfile. Runtime logs are
+  standalone Apriell colorscheme and plugin lockfile. Runtime logs are
   omitted.
 - `spicetify/Themes/apriell/` contains the Apriell Spotify colors and the
   existing Spotify CSS customizations. The Spotify account profile, prefs, and

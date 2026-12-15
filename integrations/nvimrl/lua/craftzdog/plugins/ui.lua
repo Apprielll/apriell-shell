@@ -2,7 +2,7 @@ local icons = Craftzdog.icons
 local lualine_utils = require("craftzdog.utils.lualine")
 local lazygit_utils = require("craftzdog.utils.lazygit")
 
-vim.cmd.colorscheme("monochrome")
+vim.cmd.colorscheme("apriell")
 
 require("mini.icons").setup()
 require("mini.icons").mock_nvim_web_devicons()
@@ -104,9 +104,29 @@ require("tiny-cmdline").setup({
 	},
 })
 
+local function statusline_mode(accent)
+	return {
+		a = { fg = "#26241f", bg = accent, gui = "bold" },
+		b = { fg = "#f0ede4", bg = "#3a3935", gui = "bold" },
+		c = { fg = "#26241f", bg = "#dedbd2", gui = "bold" },
+		x = { fg = "#26241f", bg = "#dedbd2", gui = "bold" },
+		y = { fg = "#f0ede4", bg = "#3a3935", gui = "bold" },
+		z = { fg = "#26241f", bg = accent, gui = "bold" },
+	}
+end
+
+local statusline_theme = {
+	normal = statusline_mode("#dedbd2"),
+	insert = statusline_mode("#8fbf7a"),
+	visual = statusline_mode("#f5b13d"),
+	replace = statusline_mode("#e07070"),
+	command = statusline_mode("#7fb0d4"),
+	inactive = statusline_mode("#d4d1c8"),
+}
+
 require("lualine").setup({
 	options = {
-		theme = "auto",
+		theme = statusline_theme,
 		globalstatus = true,
 		disabled_filetypes = { statusline = { "dashboard", "alpha", "ministarter", "snacks_dashboard" } },
 		refresh = {
