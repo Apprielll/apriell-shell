@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -40,6 +41,7 @@ def database():
     connection.execute("CREATE TABLE IF NOT EXISTS entries (id INTEGER PRIMARY KEY AUTOINCREMENT, created REAL NOT NULL, mime TEXT NOT NULL, digest TEXT NOT NULL, size INTEGER NOT NULL, pinned INTEGER NOT NULL DEFAULT 0, body BLOB NOT NULL)")
     connection.execute("CREATE INDEX IF NOT EXISTS entries_created ON entries(created DESC)")
     connection.execute("CREATE INDEX IF NOT EXISTS entries_digest ON entries(digest, mime)")
+    connection.execute("CREATE TABLE IF NOT EXISTS suppressed (digest TEXT NOT NULL, mime TEXT NOT NULL, expires REAL NOT NULL, PRIMARY KEY(digest, mime))")
     connection.commit()
     path.chmod(0o600)
     return connection
@@ -103,6 +105,10 @@ def capture(kind):
             return 0
     digest = hashlib.sha256(body).hexdigest()
     with database() as connection:
+        connection.execute("DELETE FROM suppressed WHERE expires < ?", (time.time(),))
+        suppressed = connection.execute("SELECT 1 FROM suppressed WHERE digest = ? AND mime = ?", (digest, mime)).fetchone()
+        if suppressed:
+            return 0
         row = connection.execute("SELECT id FROM entries WHERE digest = ? AND mime = ? AND body = ? LIMIT 1", (digest, mime, body)).fetchone()
         if row:
             connection.execute("UPDATE entries SET created = ? WHERE id = ?", (time.time(), row[0]))
@@ -181,6 +187,83 @@ def pin(identifier, enabled):
     return 0
 
 
+def active_window():
+    result = subprocess.run(["hyprctl", "activewindow", "-j"], capture_output=True, timeout=2, check=True)
+    address = json.loads(result.stdout).get("address", "")
+    return address if isinstance(address, str) and re.fullmatch(r"0x[0-9a-fA-F]+", address) else ""
+
+
+def target_window():
+    address = active_window()
+    if not address:
+        return 1
+    print(json.dumps({"address": address}))
+    return 0
+
+
+def window_exists(address):
+    result = subprocess.run(["hyprctl", "clients", "-j"], capture_output=True, timeout=2, check=True)
+    return any(client.get("address") == address for client in json.loads(result.stdout))
+
+
+def paste(identifier, address):
+    if not re.fullmatch(r"0x[0-9a-fA-F]+", address) or not window_exists(address):
+        return 1
+    with database() as connection:
+        row = connection.execute("SELECT mime, digest, body FROM entries WHERE id = ?", (identifier,)).fetchone()
+        if row is None:
+            return 1
+        mime, digest, body = row
+        if hashlib.sha256(body).hexdigest() != digest:
+            return 1
+        connection.execute("INSERT OR REPLACE INTO suppressed(digest, mime, expires) VALUES (?, ?, ?)", (digest, mime, time.time() + 10))
+    provider = subprocess.Popen(["wl-copy", "--foreground", "--type", mime], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    success = False
+    try:
+        provider.stdin.write(body)
+        provider.stdin.close()
+        copied = False
+        deadline = time.monotonic() + 1.5
+        while time.monotonic() < deadline and provider.poll() is None:
+            expected = subprocess.run(["wl-paste", "--no-newline", "--type", mime], capture_output=True, timeout=1)
+            if expected.returncode == 0 and expected.stdout == body:
+                copied = True
+                break
+            time.sleep(0.05)
+        if not copied:
+            provider.terminate()
+            return 1
+        time.sleep(0.15)
+        if not window_exists(address):
+            return 1
+        focus = subprocess.run(["hyprctl", "dispatch", 'hl.dsp.focus({ window = "address:' + address + '" })'], capture_output=True, timeout=2)
+        if focus.returncode != 0 or focus.stdout.strip() != b"ok":
+            return 1
+        deadline = time.monotonic() + 1.5
+        while time.monotonic() < deadline:
+            if active_window() == address:
+                time.sleep(0.12)
+                break
+            time.sleep(0.05)
+        else:
+            return 1
+        if active_window() != address:
+            return 1
+        sent = subprocess.run(["ydotool", "key", "-d", "10", "29:1", "47:1", "47:0", "29:0"], capture_output=True, timeout=3)
+        if sent.returncode != 0:
+            return 1
+        with database() as connection:
+            connection.execute("UPDATE entries SET created = ? WHERE id = ?", (time.time(), identifier))
+        success = True
+        print('{"ok": true}')
+        return 0
+    except (BrokenPipeError, OSError, subprocess.SubprocessError):
+        return 1
+    finally:
+        if not success and provider.poll() is None:
+            provider.terminate()
+
+
 def main():
     if len(sys.argv) < 2:
         return 2
@@ -197,6 +280,10 @@ def main():
         return remove(int(sys.argv[2]))
     if action == "pin" and len(sys.argv) == 4 and sys.argv[2].isdigit() and sys.argv[3] in ("0", "1"):
         return pin(int(sys.argv[2]), sys.argv[3] == "1")
+    if action == "target" and len(sys.argv) == 2:
+        return target_window()
+    if action == "paste" and len(sys.argv) == 4 and sys.argv[2].isdigit():
+        return paste(int(sys.argv[2]), sys.argv[3])
     return 2
 
 

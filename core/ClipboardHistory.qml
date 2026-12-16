@@ -13,6 +13,13 @@ Singleton {
     property string error: ""
     property string screenName: ""
     property bool opened: false
+    property string pendingOpenScreen: ""
+    property string preparedAddress: ""
+    property string targetAddress: ""
+    property string pasteScreen: ""
+    property string pasteFeedback: ""
+    property string pasteFeedbackScreen: ""
+    property bool pasteFeedbackError: false
     property bool started: false
     property bool previewCancelled: false
     property int operationId: 0
@@ -21,6 +28,7 @@ Singleton {
 
     signal operationFinished(string action, int identifier, bool success)
     signal pasteRequested(int identifier)
+    signal pasteFinished(bool success)
 
     function registerScreen(name) {
         if (!screenName && name)
@@ -34,12 +42,11 @@ Singleton {
 
     function open(screen) {
         const target = screen || screenName || fallbackScreen();
-        if (!target)
+        if (!target || targetProcess.running)
             return;
-        screenName = target;
-        opened = true;
-        refresh();
-        Apriell.PanelController.open(target + ":clipboard");
+        pendingOpenScreen = target;
+        preparedAddress = "";
+        targetProcess.running = true;
     }
 
     function close() {
@@ -108,7 +115,77 @@ Singleton {
         return true;
     }
 
+    function showPasteFeedback(message, failed) {
+        pasteFeedback = message;
+        pasteFeedbackScreen = pasteScreen || screenName;
+        pasteFeedbackError = failed;
+        pasteFeedbackTimer.restart();
+    }
+
+    function paste(identifier) {
+        if (!opened || pasteProcess.running)
+            return;
+        if (!targetAddress) {
+            error = "Paste target unavailable";
+            pasteScreen = screenName;
+            showPasteFeedback("Could not paste", true);
+            pasteFinished(false);
+            return;
+        }
+        pasteScreen = screenName;
+        close();
+        pasteProcess.command = ["python3", helper, "paste", String(identifier), targetAddress];
+        pasteProcess.running = true;
+    }
+
     Component.onCompleted: start()
+    onPasteRequested: (identifier) => root.paste(identifier)
+
+    Timer {
+        id: pasteFeedbackTimer
+        interval: 1800
+        onTriggered: root.pasteFeedback = ""
+    }
+
+    Process {
+        id: targetProcess
+        command: ["python3", root.helper, "target"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const result = JSON.parse(text);
+                    if (/^0x[0-9a-fA-F]+$/.test(result.address))
+                        root.preparedAddress = result.address;
+                } catch (exception) {
+                    root.preparedAddress = "";
+                }
+            }
+        }
+        onExited: (exitCode) => {
+            if (!root.pendingOpenScreen)
+                return;
+            root.targetAddress = exitCode === 0 ? root.preparedAddress : "";
+            root.screenName = root.pendingOpenScreen;
+            root.pendingOpenScreen = "";
+            root.opened = true;
+            root.refresh();
+            Apriell.PanelController.open(root.screenName + ":clipboard");
+            if (!root.targetAddress)
+                root.error = "Paste target unavailable";
+        }
+    }
+
+    Process {
+        id: pasteProcess
+        onExited: (exitCode) => {
+            const success = exitCode === 0;
+            root.showPasteFeedback(success ? "Pasted from history" : "Could not paste", !success);
+            if (!success)
+                root.error = "Clipboard paste failed";
+            root.pasteFinished(success);
+            root.refresh();
+        }
+    }
 
     Connections {
         target: Apriell.PanelController

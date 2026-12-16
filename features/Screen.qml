@@ -33,4 +33,8 @@ Scope {
     Apriell.ClipboardPanel {
         modelData: root.modelData
     }
+
+    Apriell.ClipboardPasteToast {
+        modelData: root.modelData
+    }
 }

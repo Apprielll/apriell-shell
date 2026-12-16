@@ -11,7 +11,7 @@ Reference: [Apriell_Shell_Retro_4d_Clipboard_Emoji.html](Apriell_Shell_Retro_4d_
 | C0 Backend and interaction contract | Done | 2026-12-16 | 2026-12-16 | Screenshots, live probes, and implementation contract below |
 | C1 Clipboard history adapter | Done | 2026-12-16 | 2026-12-16 | Real text/image capture, persistence, preview, and isolated QML check |
 | C2 Clipboard panel | Done | 2026-12-16 | 2026-12-16 | Isolated runtime interactions and visual comparison recorded below |
-| C3 Clipboard paste | Not started | — | — | Pending C3 |
+| C3 Clipboard paste | Done | 2026-12-16 | 2026-12-16 | Multiline text and PNG pasted into real applications; failure path checked |
 | C4 Emoji catalog and recents | Not started | — | — | Pending C4 |
 | C5 Emoji panel | Not started | — | — | Pending C5 |
 | C6 Shortcuts and integrated review | Not started | — | — | Pending C6 |
@@ -118,3 +118,17 @@ An isolated pruning probe at `/tmp/apriell-c1/eviction_check.py` lowered the tes
 | Exit check and next phase | Passed for C2: keyboard, mouse, search, pin, delete, empty/no-match states, image preview, outside click, focus, one-panel coordination, and same-size visual comparisons were observed in the isolated config. C3 may begin. |
 
 The additional preview check showed a valid `#50aabb` swatch, an underlined blue URL, and a green command, each from the controlled temporary database. The preview body uses JetBrains Mono at medium weight. That temporary database was removed after its screenshots were saved.
+
+### C3 — clipboard paste
+
+| Field | Record |
+| --- | --- |
+| Date and status | 2026-12-16, Done |
+| Scope and files changed | Added target capture and paste result handling to `core/ClipboardHistory.qml`, MIME-preserving paste and capture suppression to `helpers/ClipboardHistory.py`, and the per-screen confirmation surface `features/clipboard/ClipboardPasteToast.qml`. Registered and composed the toast in `qmldir` and `features/Screen.qml`. Updated this record and the plan. |
+| Runtime and checks | Quickshell 0.3.2, revision `9b0f339b19057f4731bf3b48293307d7ef241671`. `qmllint core/ClipboardHistory.qml features/clipboard/ClipboardPanel.qml features/clipboard/ClipboardPasteToast.qml features/Screen.qml shell.qml`, Python `ast.parse`, and `git diff --check` passed. The isolated config log contained no QML warnings or errors. |
+| Text paste | An isolated Quickshell config with a private SQLite database and controlled 40-byte, two-line text entry opened while Mousepad window `0x5618212a6960` was focused. Its captured target address matched that window. Enter selected the pinned text row; the helper restored that window before Ctrl+V. Mousepad saved `/tmp/apriell-c3/text-target.txt`, whose SHA-256 matched the seeded text file: `5c01480443f83d8d51c68d42309dd9b86dae40e4336bec04f66a44611bd54b9a`. |
+| Image paste | GIMP's image window `0x56182123ca10` was focused when the panel opened and was the recorded paste target. Down then Enter selected the controlled PNG entry. The resulting GIMP image title reported two layers instead of one, the window was focused again, and `wl-paste --type image/png` matched the seeded 96×96 PNG by SHA-256: `2c2beb6de582b2909bee1c026af44a6bf4b1212d0503a519564529f855d00a54`. |
+| Failure and timing | Paste verifies the stored digest, writes the exact MIME bytes to `wl-copy`, reads them back, waits 150 ms before requesting Hyprland focus, confirms the target is active, waits another 120 ms, then injects Ctrl+V. History recency changes and the success toast follow successful key injection. Selecting nonexistent ID 999 through the open panel returned failure, logged only `C3 paste result false` in the isolated harness, and left both entry timestamps unchanged. A failed provider is terminated. Capture suppression prevents a successful paste from duplicating the restored item in history. |
+| Deviations and limits | A preliminary foot test received Ctrl+V as control byte `0x16`, because that terminal does not use Ctrl+V for paste; Mousepad supplied the real text check. The helper can verify clipboard ownership, focus, and key injection, but cannot generically prove that every target app accepts Ctrl+V. GIMP and Mousepad did accept it. The private test config disabled clipboard watchers to avoid capturing unrelated user selections. The active Apriell shell and Hyprland bindings were not restarted or changed. |
+| Commit or review identifier | No commit requested. |
+| Exit check and next phase | Passed for C3: a prior focused text app and image app received the corresponding controlled entries, focus returned before paste, and failure avoided success feedback or recency changes. C4 may begin. |
