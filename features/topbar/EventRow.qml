@@ -22,7 +22,7 @@ Item {
         return days === 1 ? "tomorrow" : "in " + days + "d";
     }
 
-    width: 338
+    width: parent ? parent.width : 336
     height: 24
 
     Row {
@@ -35,9 +35,9 @@ Item {
             width: 50
             anchors.verticalCenter: parent.verticalCenter
             text: row.upcoming ? new Date(row.event.start).toLocaleDateString(Qt.locale("en_GB"), "d MMM") : row.event.allDay ? "All day" : Qt.formatDateTime(new Date(row.event.start), "HH:mm")
-            color: row.holiday ? Apriell.Theme.red : Apriell.Theme.sub
-            font.family: Apriell.Theme.fontFamily
-            font.pixelSize: 10
+            color: row.holiday ? Apriell.Theme.retroAlert : Apriell.Theme.retroSecondary
+            font.family: Apriell.Theme.retroFontFamily
+            font.pixelSize: 11
             elide: Text.ElideRight
         }
 
@@ -45,20 +45,36 @@ Item {
             width: row.event.kind === "manual" ? 175 : 190
             anchors.verticalCenter: parent.verticalCenter
             text: (row.upcoming && !row.event.allDay ? Qt.formatDateTime(new Date(row.event.start), "HH:mm") + " " : "") + row.event.title
-            color: row.holiday ? Apriell.Theme.red : Apriell.Theme.text
-            font.family: Apriell.Theme.fontFamily
-            font.pixelSize: 11
+            color: row.holiday ? Apriell.Theme.retroAlert : Apriell.Theme.retroText
+            font.family: Apriell.Theme.retroFontFamily
+            font.pixelSize: Apriell.Theme.retroFontSize
             font.weight: row.live ? Font.Bold : Font.Normal
             elide: Text.ElideRight
         }
 
+        Rectangle {
+            visible: row.live
+            anchors.verticalCenter: parent.verticalCenter
+            width: 30
+            height: 16
+            color: Apriell.Theme.retroHighlight
+
+            Text {
+                anchors.centerIn: parent
+                text: "NOW"
+                color: Apriell.Theme.retroInverse
+                font.family: Apriell.Theme.retroFontFamily
+                font.pixelSize: 10
+                font.weight: Font.Bold
+            }
+        }
+
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: row.live ? "NOW" : row.upcoming ? row.countdown() : row.event.kind === "manual" ? "manual" : ""
-            color: row.live ? Apriell.Theme.solid : Apriell.Theme.sub
-            font.family: Apriell.Theme.fontFamily
-            font.pixelSize: row.live ? 9 : 10
-            font.weight: row.live ? Font.Bold : Font.Normal
+            text: row.upcoming ? row.countdown() : row.event.kind === "manual" ? "manual" : ""
+            color: Apriell.Theme.retroSecondary
+            font.family: Apriell.Theme.retroFontFamily
+            font.pixelSize: 10
             visible: text.length > 0
         }
 
@@ -66,13 +82,14 @@ Item {
             visible: row.event.kind === "manual"
             width: 18
             height: 20
-            color: hover.hovered ? Apriell.Theme.hi : "transparent"
+            color: hover.hovered ? Apriell.Theme.retroHighlight : "transparent"
+            Behavior on color { ColorAnimation { duration: Apriell.Theme.retroRowDuration } }
 
             Text {
                 anchors.centerIn: parent
                 text: "×"
-                color: hover.hovered ? Apriell.Theme.solid : Apriell.Theme.sub
-                font.family: Apriell.Theme.fontFamily
+                color: hover.hovered ? Apriell.Theme.retroInverse : Apriell.Theme.retroSecondary
+                font.family: Apriell.Theme.retroFontFamily
                 font.pixelSize: 14
             }
 
