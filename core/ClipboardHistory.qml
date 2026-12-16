@@ -1,0 +1,171 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import ".." as Apriell
+pragma Singleton
+
+Singleton {
+    id: root
+
+    readonly property string helper: Qt.resolvedUrl("../helpers/ClipboardHistory.py").toString().replace("file://", "")
+    property var entries: []
+    property var preview: ({})
+    property string error: ""
+    property bool started: false
+    property bool previewCancelled: false
+    property int operationId: 0
+    property string operationAction: ""
+    readonly property bool available: textWatcher.running && imageWatcher.running
+
+    signal operationFinished(string action, int identifier, bool success)
+
+    function start() {
+        if (started)
+            return;
+        started = true;
+        textWatcher.running = true;
+        imageWatcher.running = true;
+        refreshTimer.start();
+        refresh();
+    }
+
+    function refresh() {
+        if (!listProcess.running)
+            listProcess.running = true;
+    }
+
+    function loadPreview(identifier) {
+        if (previewProcess.running || clearProcess.running)
+            return false;
+        previewCancelled = false;
+        preview = ({});
+        previewProcess.command = ["python3", helper, "preview", String(identifier)];
+        previewProcess.running = true;
+        return true;
+    }
+
+    function clearPreview() {
+        previewCancelled = true;
+        previewProcess.running = false;
+        preview = ({});
+        if (!clearProcess.running)
+            clearProcess.running = true;
+    }
+
+    function remove(identifier) {
+        if (operationProcess.running)
+            return false;
+        operationId = identifier;
+        operationAction = "delete";
+        operationProcess.command = ["python3", helper, "delete", String(identifier)];
+        operationProcess.running = true;
+        return true;
+    }
+
+    function setPinned(identifier, pinned) {
+        if (operationProcess.running)
+            return false;
+        operationId = identifier;
+        operationAction = "pin";
+        operationProcess.command = ["python3", helper, "pin", String(identifier), pinned ? "1" : "0"];
+        operationProcess.running = true;
+        return true;
+    }
+
+    Component.onCompleted: start()
+
+    Process {
+        id: textWatcher
+        command: ["wl-paste", "--type", "text", "--watch", "python3", root.helper, "capture", "text"]
+        onExited: root.error = "Clipboard text watcher unavailable"
+    }
+
+    Process {
+        id: imageWatcher
+        command: ["wl-paste", "--type", "image", "--watch", "python3", root.helper, "capture", "image"]
+        onExited: root.error = "Clipboard image watcher unavailable"
+    }
+
+    Timer {
+        interval: 3000
+        running: root.started
+        repeat: true
+        onTriggered: {
+            if (!textWatcher.running)
+                textWatcher.running = true;
+            if (!imageWatcher.running)
+                imageWatcher.running = true;
+        }
+    }
+
+    Timer {
+        id: refreshTimer
+        interval: 1000
+        repeat: true
+        onTriggered: root.refresh()
+    }
+
+    Process {
+        id: listProcess
+        command: ["python3", root.helper, "list"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const rows = JSON.parse(text);
+                    if (Array.isArray(rows)) {
+                        root.entries = rows;
+                        if (!root.available)
+                            root.error = "Clipboard watcher unavailable";
+                        else if (root.error === "Clipboard history unavailable" || root.error === "Clipboard watcher unavailable")
+                            root.error = "";
+                    }
+                } catch (exception) {
+                    root.error = "Clipboard history unavailable";
+                }
+            }
+        }
+        onExited: (exitCode) => {
+            if (exitCode !== 0)
+                root.error = "Clipboard history unavailable";
+        }
+    }
+
+    Process {
+        id: previewProcess
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (root.previewCancelled)
+                    return;
+                try {
+                    root.preview = JSON.parse(text);
+                    if (root.error === "Clipboard preview unavailable")
+                        root.error = "";
+                } catch (exception) {
+                    root.preview = ({});
+                    root.error = "Clipboard preview unavailable";
+                }
+            }
+        }
+        onExited: (exitCode) => {
+            if (exitCode !== 0 && !root.previewCancelled)
+                root.error = "Clipboard preview unavailable";
+        }
+    }
+
+    Process {
+        id: operationProcess
+        onExited: (exitCode) => {
+            root.operationFinished(root.operationAction, root.operationId, exitCode === 0);
+            if (exitCode !== 0)
+                root.error = "Clipboard history operation failed";
+            else if (root.error === "Clipboard history operation failed")
+                root.error = "";
+            root.refresh();
+        }
+    }
+
+    Process {
+        id: clearProcess
+        command: ["python3", root.helper, "clear-preview"]
+    }
+}
