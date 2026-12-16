@@ -16,8 +16,8 @@ PanelWindow {
     screen: modelData
     anchors.bottom: true
     margins.bottom: 20
-    implicitWidth: panelWidth
-    implicitHeight: surface.implicitHeight
+    implicitWidth: panelWidth + Apriell.Theme.retroShadowOffset
+    implicitHeight: surface.implicitHeight + Apriell.Theme.retroShadowOffset
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     visible: Apriell.Screenshot.opened && onFocusedScreen
@@ -26,13 +26,22 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     Rectangle {
+        x: surface.x + Apriell.Theme.retroShadowOffset
+        y: surface.y + Apriell.Theme.retroShadowOffset
+        width: surface.width
+        height: surface.height
+        color: Apriell.Theme.retroShadow
+    }
+
+    Rectangle {
         id: surface
 
-        width: selector.width
+        width: selector.panelWidth
         implicitHeight: content.implicitHeight + 24
-        color: Qt.rgba(10 / 255, 10 / 255, 10 / 255, 0.97)
-        border.color: Qt.rgba(1, 1, 1, 0.2)
-        border.width: 1
+        height: implicitHeight
+        color: Apriell.Theme.retroPanel
+        border.color: Apriell.Theme.retroHighlight
+        border.width: Apriell.Theme.retroPanelOutline
 
         Column {
             id: content
@@ -48,8 +57,8 @@ PanelWindow {
 
                 Text {
                     text: "SCREENSHOT"
-                    color: Apriell.Theme.text
-                    font.family: Apriell.Theme.fontFamily
+                    color: Apriell.Theme.retroText
+                    font.family: Apriell.Theme.retroFontFamily
                     font.pixelSize: 10
                     font.weight: Font.DemiBold
                     font.letterSpacing: 1
@@ -57,8 +66,8 @@ PanelWindow {
 
                 Text {
                     text: "Choose a monitor"
-                    color: Apriell.Theme.sub
-                    font.family: Apriell.Theme.fontFamily
+                    color: Apriell.Theme.retroSecondary
+                    font.family: Apriell.Theme.retroFontFamily
                     font.pixelSize: 10
                 }
             }
@@ -75,9 +84,10 @@ PanelWindow {
 
                         width: (content.width - (Apriell.Screenshot.monitors.length - 1) * 6) / Apriell.Screenshot.monitors.length
                         height: 48
-                        color: monitorHover.hovered ? Apriell.Theme.hover : (modelData.focused ? Qt.rgba(1, 1, 1, 0.1) : "transparent")
-                        border.color: modelData.focused ? Apriell.Theme.hi : Qt.rgba(1, 1, 1, 0.18)
+                        color: monitorHover.hovered ? Apriell.Theme.retroHighlight : (modelData.focused ? Apriell.Theme.retroDivider : "transparent")
+                        border.color: modelData.focused ? Apriell.Theme.retroHighlight : Apriell.Theme.retroSecondary
                         border.width: 1
+                        Behavior on color { ColorAnimation { duration: Apriell.Theme.retroRowDuration } }
 
                         Column {
                             anchors.centerIn: parent
@@ -86,8 +96,8 @@ PanelWindow {
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: modelData.name
-                                color: Apriell.Theme.text
-                                font.family: Apriell.Theme.fontFamily
+                                color: monitorHover.hovered ? Apriell.Theme.retroInverse : Apriell.Theme.retroText
+                                font.family: Apriell.Theme.retroFontFamily
                                 font.pixelSize: 11
                                 font.weight: Font.DemiBold
                             }
@@ -95,8 +105,8 @@ PanelWindow {
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: modelData.width + " × " + modelData.height
-                                color: Apriell.Theme.sub
-                                font.family: Apriell.Theme.fontFamily
+                                color: monitorHover.hovered ? Apriell.Theme.retroInverse : Apriell.Theme.retroSecondary
+                                font.family: Apriell.Theme.retroFontFamily
                                 font.pixelSize: 9
                             }
                         }
@@ -110,13 +120,14 @@ PanelWindow {
             Rectangle {
                 width: parent.width
                 height: 24
-                color: cancelHover.hovered ? Apriell.Theme.hover : "transparent"
+                color: cancelHover.hovered ? Apriell.Theme.retroHighlight : "transparent"
+                Behavior on color { ColorAnimation { duration: Apriell.Theme.retroRowDuration } }
 
                 Text {
                     anchors.centerIn: parent
                     text: "Cancel"
-                    color: Apriell.Theme.sub
-                    font.family: Apriell.Theme.fontFamily
+                    color: cancelHover.hovered ? Apriell.Theme.retroInverse : Apriell.Theme.retroSecondary
+                    font.family: Apriell.Theme.retroFontFamily
                     font.pixelSize: 10
                 }
 

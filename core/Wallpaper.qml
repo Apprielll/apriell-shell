@@ -107,7 +107,6 @@ Singleton {
             if (exitCode !== 0)
                 return;
             stateFile.setText(root.current + "\n");
-            stateFile.writeAdapter();
         }
     }
 

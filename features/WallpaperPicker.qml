@@ -10,7 +10,7 @@ PanelWindow {
     readonly property bool active: Apriell.Wallpaper.opened && Apriell.Wallpaper.screenName === modelData.name
     screen: modelData
     anchors { top: true; left: true; right: true; bottom: true }
-    margins.top: 30
+    margins.top: Apriell.Theme.retroBarHeight
     exclusionMode: ExclusionMode.Ignore
     exclusiveZone: 0
     color: "transparent"
@@ -40,12 +40,22 @@ PanelWindow {
         }
 
         Rectangle {
+            x: panel.x + Apriell.Theme.retroShadowOffset
+            y: panel.y + Apriell.Theme.retroShadowOffset
+            width: panel.width
+            height: panel.height
+            color: Apriell.Theme.retroShadow
+            opacity: panel.opacity
+        }
+
+        Rectangle {
             id: panel
             anchors.centerIn: parent
             width: Math.min(720, parent.width * 0.94)
             height: thumbnailHeight + 48
-            color: Qt.rgba(10 / 255, 10 / 255, 10 / 255, 0.9)
-            border.color: Qt.rgba(1, 1, 1, 0.16)
+            color: Apriell.Theme.retroPanel
+            border.width: Apriell.Theme.retroPanelOutline
+            border.color: Apriell.Theme.retroHighlight
             clip: true
             scale: picker.active ? 1 : 0.98
             opacity: picker.active ? 1 : 0
@@ -65,7 +75,7 @@ PanelWindow {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                height: panel.thumbnailHeight
+                height: panel.thumbnailHeight * 1.1
                 orientation: ListView.Horizontal
                 spacing: 12
                 leftMargin: (width - panel.thumbnailWidth) / 2
@@ -77,34 +87,41 @@ PanelWindow {
                     required property int index
                     required property string modelData
                     width: panel.thumbnailWidth
-                    height: panel.thumbnailHeight
-                    opacity: Apriell.Wallpaper.selected === index ? 1 : 0.5
-                    scale: Apriell.Wallpaper.selected === index ? 1.08 : 1
-                    Behavior on opacity { NumberAnimation { duration: 150 } }
-                    Behavior on scale { NumberAnimation { duration: 180 } }
+                    height: strip.height
 
-                    Image {
-                        anchors.fill: parent
-                        source: "file://" + modelData
-                        asynchronous: true
-                        cache: true
-                        fillMode: Image.PreserveAspectCrop
-                        sourceSize: Qt.size(width * 2, height * 2)
-                    }
+                    Item {
+                        id: tile
+                        anchors.centerIn: parent
+                        width: panel.thumbnailWidth
+                        height: panel.thumbnailHeight
+                        opacity: Apriell.Wallpaper.selected === index ? 1 : 0.5
+                        scale: Apriell.Wallpaper.selected === index ? 1.08 : 1
+                        Behavior on opacity { NumberAnimation { duration: 150 } }
+                        Behavior on scale { NumberAnimation { duration: 180 } }
 
-                    Rectangle {
-                        anchors.fill: parent
-                        color: "transparent"
-                        border.width: Apriell.Wallpaper.selected === index ? 2 : 1
-                        border.color: Apriell.Wallpaper.selected === index ? "#ffffff" : Qt.rgba(1, 1, 1, 0.16)
-                    }
+                        Image {
+                            anchors.fill: parent
+                            source: "file://" + modelData
+                            asynchronous: true
+                            cache: true
+                            fillMode: Image.PreserveAspectCrop
+                            sourceSize: Qt.size(width * 2, height * 2)
+                        }
 
-                    Rectangle {
-                        visible: modelData === Apriell.Wallpaper.current
-                        width: 6
-                        height: 6
-                        color: "#ffffff"
-                        anchors { right: parent.right; top: parent.top; margins: 5 }
+                        Rectangle {
+                            anchors.fill: parent
+                            color: "transparent"
+                            border.width: Apriell.Wallpaper.selected === index ? 2 : 1
+                            border.color: Apriell.Wallpaper.selected === index ? Apriell.Theme.retroHighlight : Apriell.Theme.retroSecondary
+                        }
+
+                        Rectangle {
+                            visible: modelData === Apriell.Wallpaper.current
+                            width: 6
+                            height: 6
+                            color: Apriell.Theme.retroHighlight
+                            anchors { right: parent.right; top: parent.top; margins: 5 }
+                        }
                     }
 
                     HoverHandler {

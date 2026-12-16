@@ -14,7 +14,7 @@ Variants {
         exclusiveZone: 0
         WlrLayershell.layer: WlrLayer.Background
         WlrLayershell.namespace: "qs-wallpaper-bg"
-        color: "#0a0a0a"
+        color: Apriell.Theme.retroDesktop
 
         Item {
             id: stack
