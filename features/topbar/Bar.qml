@@ -226,8 +226,8 @@ PanelWindow {
     }
 
     screen: modelData
-    implicitHeight: 30
-    color: Apriell.Theme.bg
+    implicitHeight: Apriell.Theme.retroBarHeight
+    color: Apriell.Theme.retroBackground
     onActiveNetworkChanged: {
         if (activeNetwork && !ipProcess.running)
             ipProcess.running = true;
@@ -337,8 +337,8 @@ PanelWindow {
     }
 
     Rectangle {
-        height: 1
-        color: Apriell.Theme.border
+        height: 2
+        color: Apriell.Theme.retroHighlight
 
         anchors {
             left: parent.left
@@ -354,79 +354,84 @@ PanelWindow {
         anchors {
             left: parent.left
             verticalCenter: parent.verticalCenter
-            leftMargin: 6
+            leftMargin: 2
         }
 
         Rectangle {
-            width: 24
+            width: 32
             height: 24
-            color: launcherHover.hovered ? Apriell.Theme.hover : "transparent"
+            color: launcherHover.hovered ? Apriell.Theme.retroHighlight : "transparent"
 
             Icon {
                 anchors.centerIn: parent
                 name: "grid"
+                stroke: launcherHover.hovered ? Apriell.Theme.retroInverse : Apriell.Theme.retroText
             }
 
             HoverHandler { id: launcherHover }
             TapHandler { onTapped: Apriell.Launcher.toggle(bar.modelData.name) }
         }
 
-        Rectangle {
-            width: 132
+        Item {
+            width: 142
             height: 24
-            color: Apriell.Theme.pill
 
-            Row {
-                anchors.centerIn: parent
-                spacing: 2
+            Rectangle {
+                x: 4
+                width: 132
+                height: 24
+                color: "transparent"
+                border.width: 1
+                border.color: Apriell.Theme.retroHighlight
 
-                Repeater {
-                    model: 5
+                Row {
+                    anchors.centerIn: parent
+                    spacing: 2
 
-                    delegate: Rectangle {
-                        required property int index
-                        readonly property int number: Math.floor(((bar.workspace ? bar.workspace.id : 1) - 1) / 5) * 5 + index + 1
-                        readonly property var ws: Hyprland.workspaces.values.find((w) => {
-                            return w.id === number;
-                        })
-                        readonly property bool active: bar.workspace && bar.workspace.id === number
+                    Repeater {
+                        model: 5
 
-                        width: 24
-                        height: 20
-                        y: 2
-                        color: active ? Apriell.Theme.hi : workspaceHover.hovered ? Apriell.Theme.hover : "transparent"
-                        opacity: ws ? 1 : 0.5
+                        delegate: Rectangle {
+                            required property int index
+                            readonly property int number: Math.floor(((bar.workspace ? bar.workspace.id : 1) - 1) / 5) * 5 + index + 1
+                            readonly property var ws: Hyprland.workspaces.values.find((w) => {
+                                return w.id === number;
+                            })
+                            readonly property bool active: bar.workspace && bar.workspace.id === number
 
-                        Text {
-                            anchors.centerIn: parent
-                            text: parent.number
-                            color: parent.active ? Apriell.Theme.solid : Apriell.Theme.sub
-                            font.family: Apriell.Theme.fontFamily
-                            font.pixelSize: Apriell.Theme.fontSize
-                            font.weight: parent.active ? Font.Bold : Font.Normal
+                            width: 24
+                            height: 20
+                            y: 2
+                            color: active || workspaceHover.hovered ? Apriell.Theme.retroHighlight : "transparent"
+                            opacity: ws ? 1 : 0.5
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: parent.number
+                                color: parent.active || workspaceHover.hovered ? Apriell.Theme.retroInverse : Apriell.Theme.retroSecondary
+                                font.family: Apriell.Theme.retroFontFamily
+                                font.pixelSize: Apriell.Theme.retroFontSize
+                                font.weight: parent.active ? Font.Bold : Font.Normal
+                            }
+
+                            HoverHandler {
+                                id: workspaceHover
+                            }
+
+                            TapHandler {
+                                onTapped: bar.dispatchWorkspace(parent.number)
+                            }
                         }
-
-                        HoverHandler {
-                            id: workspaceHover
-                        }
-
-                        TapHandler {
-                            onTapped: bar.dispatchWorkspace(parent.number)
-                        }
-
                     }
-
                 }
-
             }
-
         }
 
         Pill {
             id: windowPill
 
             implicitWidth: Math.min(316, windowText.implicitWidth + 16)
-            color: Apriell.PanelController.current === bar.scope + "win" || titleHover.hovered ? Apriell.Theme.hover : "transparent"
+            color: Apriell.PanelController.current === bar.scope + "win" || titleHover.hovered ? Apriell.Theme.retroHighlight : "transparent"
             onClicked: Apriell.PanelController.current === bar.scope + "win" ? Apriell.PanelController.closeNow() : bar.openWindowMenu()
 
             Text {
@@ -434,9 +439,9 @@ PanelWindow {
 
                 width: Math.min(300, implicitWidth)
                 text: bar.focused ? bar.focused.title + (bar.focused.appId ? " — " + bar.focused.appId : "") : "Desktop"
-                color: bar.focused ? Apriell.Theme.text : Apriell.Theme.sub
-                font.family: Apriell.Theme.fontFamily
-                font.pixelSize: Apriell.Theme.fontSize
+                color: Apriell.PanelController.current === bar.scope + "win" || titleHover.hovered ? Apriell.Theme.retroInverse : bar.focused ? Apriell.Theme.retroText : Apriell.Theme.retroSecondary
+                font.family: Apriell.Theme.retroFontFamily
+                font.pixelSize: Apriell.Theme.retroFontSize
                 elide: Text.ElideRight
             }
 
@@ -467,13 +472,14 @@ PanelWindow {
 
         Icon {
             name: "calendar"
+            stroke: clockPill.foreground
         }
 
         Text {
             text: Qt.formatDateTime(clock.date, "ddd dd MMM · HH:mm")
-            color: Apriell.Theme.text
-            font.family: Apriell.Theme.fontFamily
-            font.pixelSize: Apriell.Theme.fontSize
+            color: clockPill.foreground
+            font.family: Apriell.Theme.retroFontFamily
+            font.pixelSize: Apriell.Theme.retroFontSize
             font.weight: Font.DemiBold
         }
 
@@ -485,7 +491,7 @@ PanelWindow {
             })
             width: 6
             height: 6
-            color: Apriell.Theme.hi
+            color: clockPill.foreground
 
             SequentialAnimation on opacity {
                 running: liveEventIndicator.visible
@@ -525,7 +531,7 @@ PanelWindow {
         Pill {
             id: notificationPill
 
-            color: Apriell.Notifications.unreadCount > 0 && !Apriell.Notifications.dnd ? Apriell.Theme.hi : hovered ? Apriell.Theme.hover : "transparent"
+            color: Apriell.Notifications.unreadCount > 0 && !Apriell.Notifications.dnd || hovered ? Apriell.Theme.retroHighlight : "transparent"
             onClicked: {
                 if (Apriell.Notifications.drawerOpen)
                     Apriell.Notifications.closeDrawer();
@@ -535,14 +541,14 @@ PanelWindow {
 
             Icon {
                 name: "bell"
-                stroke: Apriell.Notifications.unreadCount > 0 && !Apriell.Notifications.dnd ? Apriell.Theme.solid : Apriell.Theme.hi
+                stroke: Apriell.Notifications.unreadCount > 0 && !Apriell.Notifications.dnd || notificationPill.hovered ? Apriell.Theme.retroInverse : Apriell.Theme.retroText
             }
 
             Text {
                 text: Apriell.Notifications.dnd ? "DND" : Apriell.Notifications.unreadCount
-                color: Apriell.Notifications.unreadCount > 0 && !Apriell.Notifications.dnd ? Apriell.Theme.solid : Apriell.Theme.text
-                font.family: Apriell.Theme.fontFamily
-                font.pixelSize: 10
+                color: Apriell.Notifications.unreadCount > 0 && !Apriell.Notifications.dnd || notificationPill.hovered ? Apriell.Theme.retroInverse : Apriell.Theme.retroText
+                font.family: Apriell.Theme.retroFontFamily
+                font.pixelSize: Apriell.Theme.retroFontSize
                 font.weight: Apriell.Notifications.unreadCount > 0 && !Apriell.Notifications.dnd ? Font.Bold : Font.Normal
             }
         }
@@ -572,14 +578,14 @@ PanelWindow {
                         anchors.centerIn: parent
                         width: 3
                         height: 3
-                        radius: 1.5
-                        color: Apriell.Theme.text
+                        color: btPill.foreground
                     }
 
                 }
 
                 Icon {
                     name: "bluetooth"
+                    stroke: btPill.foreground
                 }
 
                 Item {
@@ -593,8 +599,7 @@ PanelWindow {
                         anchors.centerIn: parent
                         width: 3
                         height: 3
-                        radius: 1.5
-                        color: Apriell.Theme.text
+                        color: btPill.foreground
                     }
 
                 }
@@ -603,9 +608,9 @@ PanelWindow {
 
             Text {
                 text: bar.adapter && bar.adapter.enabled ? "On" : "Off"
-                color: Apriell.Theme.text
-                font.family: Apriell.Theme.fontFamily
-                font.pixelSize: Apriell.Theme.fontSize
+                color: btPill.foreground
+                font.family: Apriell.Theme.retroFontFamily
+                font.pixelSize: Apriell.Theme.retroFontSize
             }
 
         }
@@ -619,13 +624,14 @@ PanelWindow {
 
             Icon {
                 name: "wifi"
+                stroke: wifiPill.foreground
             }
 
             Text {
                 text: bar.activeNetwork ? Math.round(bar.activeNetwork.signalStrength * 100) + "%" : Networking.wifiEnabled ? "No link" : "Off"
-                color: Apriell.Theme.text
-                font.family: Apriell.Theme.fontFamily
-                font.pixelSize: Apriell.Theme.fontSize
+                color: wifiPill.foreground
+                font.family: Apriell.Theme.retroFontFamily
+                font.pixelSize: Apriell.Theme.retroFontSize
             }
 
         }
@@ -636,6 +642,7 @@ PanelWindow {
             panel: bar.scope + "bat"
             visible: bar.battery && bar.battery.isLaptopBattery
             onClicked: Apriell.PanelController.open(bar.scope + "bat")
+            onHoveredChanged: batteryIcon.requestPaint()
 
             Canvas {
                 id: batteryIcon
@@ -643,15 +650,15 @@ PanelWindow {
                 function paintBattery() {
                     const c = getContext("2d");
                     c.reset();
-                    c.strokeStyle = bar.lowBattery ? Apriell.Theme.red : Apriell.Theme.text;
-                    c.fillStyle = bar.lowBattery ? Apriell.Theme.red : Apriell.Theme.text;
+                    c.strokeStyle = bar.lowBattery && !batteryPill.hovered ? Apriell.Theme.retroAlert : batteryPill.foreground;
+                    c.fillStyle = c.strokeStyle;
                     c.lineWidth = 1.4;
                     c.strokeRect(1, 2, 14, 10);
                     c.fillRect(15, 5, 2, 4);
                     c.fillRect(3, 4, Math.max(0, bar.batteryLevel / 100 * 10), 6);
                     if (bar.charging) {
-                        c.fillStyle = Apriell.Theme.hi;
-                        c.strokeStyle = Apriell.Theme.solid;
+                        c.fillStyle = batteryPill.foreground;
+                        c.strokeStyle = batteryPill.hovered ? Apriell.Theme.retroHighlight : Apriell.Theme.retroBackground;
                         c.lineWidth = 0.8;
                         c.beginPath();
                         c.moveTo(9, 2);
@@ -686,9 +693,9 @@ PanelWindow {
 
             Text {
                 text: bar.batteryLevel + "%"
-                color: bar.lowBattery ? Apriell.Theme.red : Apriell.Theme.text
-                font.family: Apriell.Theme.fontFamily
-                font.pixelSize: Apriell.Theme.fontSize
+                color: bar.lowBattery && !batteryPill.hovered ? Apriell.Theme.retroAlert : batteryPill.foreground
+                font.family: Apriell.Theme.retroFontFamily
+                font.pixelSize: Apriell.Theme.retroFontSize
             }
 
         }
@@ -697,13 +704,12 @@ PanelWindow {
             id: powerPill
 
             panel: bar.scope + "pwr"
-            invertOnHover: true
             onClicked: {
             }
 
             Icon {
                 name: "power"
-                stroke: powerPill.hovered ? Apriell.Theme.solid : Apriell.Theme.hi
+                stroke: powerPill.foreground
             }
 
         }
