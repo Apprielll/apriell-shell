@@ -41,8 +41,6 @@ keymap.set("n", "<C-j>", "<cmd>TmuxNavigateDown<cr>", opts)
 keymap.set("n", "<C-k>", "<cmd>TmuxNavigateUp<cr>", opts)
 keymap.set("n", "<C-l>", "<cmd>TmuxNavigateRight<cr>", opts)
 keymap.set("n", "<Esc>", "<cmd>nohlsearch<cr>", opts)
-keymap.set({ "i", "x", "s", "c" }, "<leader><leader>", "<Esc>", { desc = "Return to normal mode" })
-keymap.set("t", "<leader><leader>", "<C-\\><C-n>", { desc = "Return to normal mode" })
 keymap.set(
 	{ "n", "i", "x", "s", "c", "o" },
 	"<C-s>",
