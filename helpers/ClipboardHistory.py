@@ -264,6 +264,15 @@ def paste(identifier, address):
             provider.terminate()
 
 
+def quick_paste():
+    address = active_window()
+    if not address:
+        return 1
+    with database() as connection:
+        row = connection.execute("SELECT id FROM entries ORDER BY created DESC, id DESC LIMIT 1").fetchone()
+    return paste(row[0], address) if row else 1
+
+
 def main():
     if len(sys.argv) < 2:
         return 2
@@ -284,6 +293,8 @@ def main():
         return target_window()
     if action == "paste" and len(sys.argv) == 4 and sys.argv[2].isdigit():
         return paste(int(sys.argv[2]), sys.argv[3])
+    if action == "quick-paste" and len(sys.argv) == 2:
+        return quick_paste()
     return 2
 
 

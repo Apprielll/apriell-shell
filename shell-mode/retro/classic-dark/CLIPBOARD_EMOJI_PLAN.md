@@ -1,5 +1,5 @@
 # Clipboard manager and emoji picker implementation plan
-Status: C0–C5 complete on 2026-12-16; C6 has not started. See the phase record for evidence.
+Status: C0–C6 complete on 2026-12-16. See the phase record for evidence.
 
 ## Goal and reference
 
@@ -44,7 +44,7 @@ For C0, render the HTML in a browser at a recorded viewport and capture the mock
 
 `shell.qml` creates one `Screen` per display. `features/Screen.qml` composes the existing overlays, while `core/PanelController.qml` coordinates panel ownership. `core/Launcher.qml` and `features/launcher/AppDrawer.qml` are useful references for IPC, per-screen ownership, focused overlay, outside-click dismissal, and the existing `wl-copy` call. New feature state should live in `core/` or `features/<name>/` according to whether it coordinates multiple screens; reusable presentation belongs in `components/`.
 
-The checked-in Hyprland snapshot starts `wl-paste --type text --watch cliphist store` and `wl-paste --type image --watch cliphist store`. Both that snapshot and the currently readable host keybind file route `Super+V` and `Super+Period` to Caelestia. On this host `wl-copy`, `wl-paste`, `ydotool`, `qmllint`, and `qs` are in PATH; `cliphist` and `wtype` are not. The snapshot is not proof that the watcher processes are running. C0 must inspect the effective live bindings, watchers, and installed tools before choosing a history backend.
+At C0, the checked-in Hyprland snapshot started `wl-paste --type text --watch cliphist store` and `wl-paste --type image --watch cliphist store`, while the host keybind file routed `Super+V` and `Super+Period` to Caelestia. `cliphist` and `wtype` were absent from PATH. C6 replaced the four clipboard and emoji shortcut commands with Apriell IPC; the old `cliphist` autostart watchers remain because changing autostart was outside this plan.
 
 ## Phase gates
 
@@ -58,7 +58,7 @@ Each phase has one owner of changes and one reviewable result. Mark it `In progr
 | C3 | Done | Complete clipboard selection-to-paste behavior. Copy the selected MIME payload back to the Wayland clipboard, close and return focus to the prior application, then issue paste only after focus is ready. Preserve image MIME and multiline text. Do not move an item to recent or show success before the operation succeeds. | Paste text and an image into suitable real applications. Confirm the target is the app that had focus before opening the panel; record failure behavior and focus timing. |
 | C4 | Done | Prepare a real emoji catalog with names, keywords, categories, and Unicode sequences. Define dataset source/version and licensing in the progress log. Store recent selections under the user data directory, starting empty. | Representative emoji, including multi-codepoint sequences, search and category data load on Quickshell 0.3.2; recent selections persist across restart. |
 | C5 | Done | Build the emoji panel, keyboard navigation, category tabs, detail footer, copy action, and confirmation feedback. Use C4's catalog and the same overlay coordination as the clipboard panel. | Keyboard and mouse navigation, search, category cycling, empty/recent states, and actual `wl-copy` output pass. Inspect same-size mock and QML screenshots at normal and narrow widths, correct visible differences, and record evidence. |
-| C6 | Not started | Wire Apriell IPC and the existing `Super+V` / `Super+Period` bindings to the two panels. Check `Super+Alt+V` and the existing quick-paste chord deliberately; preserve or document their behavior. Review one-panel-at-a-time switching, screen targeting, launcher/notification coexistence, and active-shell behavior. | Effective live shortcuts open the intended panel; pasting and emoji copying work end to end; `qmllint` on changed QML, `git diff --check`, `qs` runtime log, and final live-shell screenshots compared with the mock are recorded. |
+| C6 | Done | Wire Apriell IPC and the existing `Super+V` / `Super+Period` bindings to the two panels. Check `Super+Alt+V` and the existing quick-paste chord deliberately; preserve or document their behavior. Review one-panel-at-a-time switching, screen targeting, launcher/notification coexistence, and active-shell behavior. | Effective live shortcuts open the intended panel; pasting and emoji copying work end to end; `qmllint` on changed QML, `git diff --check`, `qs` runtime log, and final live-shell screenshots compared with the mock are recorded. |
 
 ## Implementation boundaries
 

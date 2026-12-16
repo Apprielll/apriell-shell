@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import ".." as Apriell
 pragma Singleton
 
@@ -40,8 +41,13 @@ Singleton {
         return screens && screens.length && screens[0].name ? screens[0].name : "";
     }
 
+    function currentScreen() {
+        const monitor = Hyprland.focusedMonitor;
+        return monitor && monitor.name ? monitor.name : screenName || fallbackScreen();
+    }
+
     function open(screen) {
-        const target = screen || screenName || fallbackScreen();
+        const target = screen || currentScreen();
         if (!target || targetProcess.running)
             return;
         pendingOpenScreen = target;
@@ -123,7 +129,7 @@ Singleton {
     }
 
     function paste(identifier) {
-        if (!opened || pasteProcess.running)
+        if (!opened || pasteProcess.running || quickProcess.running)
             return;
         if (!targetAddress) {
             error = "Paste target unavailable";
@@ -138,8 +144,25 @@ Singleton {
         pasteProcess.running = true;
     }
 
+    function quickPaste() {
+        if (opened || pasteProcess.running || quickProcess.running)
+            return false;
+        pasteScreen = currentScreen();
+        quickProcess.running = true;
+        return true;
+    }
+
     Component.onCompleted: start()
     onPasteRequested: (identifier) => root.paste(identifier)
+
+    IpcHandler {
+        target: "clipboard"
+        function open() { root.open(); }
+        function close() { root.close(); }
+        function toggle() { root.toggle(); }
+        function quickPaste() { root.quickPaste(); }
+        function state(): string { return root.opened ? root.screenName : ""; }
+    }
 
     Timer {
         id: pasteFeedbackTimer
@@ -177,6 +200,19 @@ Singleton {
 
     Process {
         id: pasteProcess
+        onExited: (exitCode) => {
+            const success = exitCode === 0;
+            root.showPasteFeedback(success ? "Pasted from history" : "Could not paste", !success);
+            if (!success)
+                root.error = "Clipboard paste failed";
+            root.pasteFinished(success);
+            root.refresh();
+        }
+    }
+
+    Process {
+        id: quickProcess
+        command: ["python3", root.helper, "quick-paste"]
         onExited: (exitCode) => {
             const success = exitCode === 0;
             root.showPasteFeedback(success ? "Pasted from history" : "Could not paste", !success);

@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import ".." as Apriell
 pragma Singleton
 
@@ -37,8 +38,13 @@ Singleton {
         return screens && screens.length && screens[0].name ? screens[0].name : "";
     }
 
+    function currentScreen() {
+        const monitor = Hyprland.focusedMonitor;
+        return monitor && monitor.name ? monitor.name : screenName || fallbackScreen();
+    }
+
     function open(screen) {
-        const target = screen || screenName || fallbackScreen();
+        const target = screen || currentScreen();
         if (!target)
             return;
         screenName = target;
@@ -124,6 +130,14 @@ Singleton {
     }
 
     property string selectedEmoji: ""
+
+    IpcHandler {
+        target: "emoji"
+        function open() { root.open(); }
+        function close() { root.close(); }
+        function toggle() { root.toggle(); }
+        function state(): string { return root.opened ? root.screenName : ""; }
+    }
 
     Connections {
         target: Apriell.PanelController
