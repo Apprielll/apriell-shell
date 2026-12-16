@@ -29,4 +29,8 @@ Scope {
     Apriell.WallpaperPicker {
         modelData: root.modelData
     }
+
+    Apriell.ClipboardPanel {
+        modelData: root.modelData
+    }
 }

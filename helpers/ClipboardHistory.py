@@ -114,11 +114,11 @@ def capture(kind):
 
 def listing():
     with database() as connection:
-        rows = connection.execute("SELECT id, created, mime, size, pinned, CASE WHEN mime LIKE 'text/%' THEN substr(body, 1, 240) ELSE NULL END FROM entries ORDER BY pinned DESC, created DESC, id DESC").fetchall()
+        rows = connection.execute("SELECT id, created, mime, size, pinned, CASE WHEN mime LIKE 'text/%' THEN substr(body, 1, 240) ELSE NULL END, CASE WHEN mime LIKE 'text/%' THEN length(CAST(body AS TEXT)) ELSE NULL END FROM entries ORDER BY pinned DESC, created DESC, id DESC").fetchall()
     result = []
-    for identifier, created, mime, size, pinned, excerpt in rows:
+    for identifier, created, mime, size, pinned, excerpt, characters in rows:
         summary = "Image" if mime.startswith("image/") else bytes(excerpt or b"").decode("utf-8", "replace").splitlines()[0][:160] if excerpt else ""
-        result.append({"id": identifier, "created": created, "mime": mime, "size": size, "pinned": bool(pinned), "summary": summary})
+        result.append({"id": identifier, "created": created, "mime": mime, "size": size, "pinned": bool(pinned), "summary": summary, "characters": characters})
     print(json.dumps(result, ensure_ascii=False))
     return 0
 

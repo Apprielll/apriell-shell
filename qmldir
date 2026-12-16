@@ -18,3 +18,4 @@ Screen 1.0 features/Screen.qml
 ScreenshotSelector 1.0 features/ScreenshotSelector.qml
 WallpaperBackground 1.0 features/WallpaperBackground.qml
 WallpaperPicker 1.0 features/WallpaperPicker.qml
+ClipboardPanel 1.0 features/clipboard/ClipboardPanel.qml

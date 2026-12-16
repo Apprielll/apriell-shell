@@ -11,6 +11,8 @@ Singleton {
     property var entries: []
     property var preview: ({})
     property string error: ""
+    property string screenName: ""
+    property bool opened: false
     property bool started: false
     property bool previewCancelled: false
     property int operationId: 0
@@ -18,6 +20,40 @@ Singleton {
     readonly property bool available: textWatcher.running && imageWatcher.running
 
     signal operationFinished(string action, int identifier, bool success)
+    signal pasteRequested(int identifier)
+
+    function registerScreen(name) {
+        if (!screenName && name)
+            screenName = name;
+    }
+
+    function fallbackScreen() {
+        const screens = Quickshell.screens;
+        return screens && screens.length && screens[0].name ? screens[0].name : "";
+    }
+
+    function open(screen) {
+        const target = screen || screenName || fallbackScreen();
+        if (!target)
+            return;
+        screenName = target;
+        opened = true;
+        refresh();
+        Apriell.PanelController.open(target + ":clipboard");
+    }
+
+    function close() {
+        opened = false;
+        if (Apriell.PanelController.current === screenName + ":clipboard")
+            Apriell.PanelController.closeNow();
+    }
+
+    function toggle(screen) {
+        if (opened && (!screen || screen === screenName))
+            close();
+        else
+            open(screen);
+    }
 
     function start() {
         if (started)
@@ -73,6 +109,14 @@ Singleton {
     }
 
     Component.onCompleted: start()
+
+    Connections {
+        target: Apriell.PanelController
+        function onCurrentChanged() {
+            if (root.opened && Apriell.PanelController.current !== root.screenName + ":clipboard")
+                root.opened = false;
+        }
+    }
 
     Process {
         id: textWatcher
