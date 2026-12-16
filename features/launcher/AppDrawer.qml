@@ -20,7 +20,7 @@ PanelWindow {
     screen: modelData
     anchors { top: true; left: true; bottom: true }
     implicitWidth: opened || closing ? screen.width : 1
-    margins.top: 30
+    margins.top: Apriell.Theme.retroBarHeight
     exclusionMode: ExclusionMode.Ignore
     exclusiveZone: 0
     color: "transparent"
@@ -103,7 +103,7 @@ PanelWindow {
     function moveSelection(delta) {
         const count = mode === "apps" ? visibleEntries.length : 1;
         selectedIndex = Math.max(0, Math.min(count - 1, selectedIndex + delta));
-        const rowTop = selectedIndex * 38 + (!query && mode === "apps" ? (selectedIndex < 3 ? 26 : 52) : 0);
+        const rowTop = selectedIndex * 38 + (!query && mode === "apps" ? 26 : 0);
         if (rowTop < listView.contentY)
             listView.contentY = rowTop;
         else if (rowTop + 38 > listView.contentY + listView.height)
@@ -149,10 +149,19 @@ PanelWindow {
 
     Rectangle {
         anchors.fill: parent
-        color: "transparent"
+        color: Qt.rgba(0, 0, 0, 0.42)
         visible: drawer.opened
 
         TapHandler { onTapped: drawer.close() }
+    }
+
+    Rectangle {
+        x: panel.x + Apriell.Theme.retroShadowOffset
+        y: Apriell.Theme.retroShadowOffset
+        width: panel.width
+        height: panel.height
+        color: Apriell.Theme.retroShadow
+        visible: drawer.opened || drawer.closing
     }
 
     Rectangle {
@@ -161,16 +170,17 @@ PanelWindow {
         y: 0
         width: Math.min(340, drawer.screen.width * 0.92)
         height: drawer.height
-        color: Qt.rgba(10 / 255, 10 / 255, 10 / 255, 0.94)
-        border.width: 0
+        color: Apriell.Theme.retroPanel
+        border.width: Apriell.Theme.retroPanelOutline
+        border.color: Apriell.Theme.retroHighlight
         clip: true
 
         Rectangle {
             anchors.top: parent.top
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            width: 1
-            color: Qt.rgba(1, 1, 1, 0.16)
+            width: 2
+            color: Apriell.Theme.retroHighlight
         }
 
         Behavior on x {
@@ -181,15 +191,15 @@ PanelWindow {
             anchors.fill: parent
             spacing: 0
 
-            Row {
+            Item {
                 width: panel.width
                 height: 43
 
                 Text {
                     x: 14
                     text: ">"
-                    color: Apriell.Theme.sub
-                    font.family: Apriell.Theme.fontFamily
+                    color: Apriell.Theme.retroSecondary
+                    font.family: Apriell.Theme.retroFontFamily
                     font.pixelSize: 13
                     anchors.verticalCenter: parent.verticalCenter
                 }
@@ -197,13 +207,13 @@ PanelWindow {
                 TextInput {
                     id: searchField
                     x: 36
-                    width: parent.width - 92
+                    width: parent.width - 116
                     height: parent.height
                     verticalAlignment: TextInput.AlignVCenter
-                    color: "#ffffff"
-                    selectionColor: "#ffffff"
-                    selectedTextColor: Apriell.Theme.solid
-                    font.family: Apriell.Theme.fontFamily
+                    color: Apriell.Theme.retroHighlight
+                    selectionColor: Apriell.Theme.retroHighlight
+                    selectedTextColor: Apriell.Theme.retroBackground
+                    font.family: Apriell.Theme.retroFontFamily
                     font.pixelSize: 12
                     clip: true
                     focus: drawer.opened
@@ -218,7 +228,7 @@ PanelWindow {
                         anchors.fill: parent
                         verticalAlignment: Text.AlignVCenter
                         text: "Search apps · = calc · ! run"
-                        color: "#4a4a4a"
+                        color: Apriell.Theme.retroMuted
                         font: searchField.font
                         visible: !searchField.text
                     }
@@ -236,7 +246,7 @@ PanelWindow {
                         } else if ([Qt.Key_Down, Qt.Key_Tab].includes(event.key)) {
                             drawer.moveSelection(1);
                             event.accepted = true;
-                        } else if (event.key === Qt.Key_Up || (event.key === Qt.Key_Tab && event.modifiers & Qt.ShiftModifier)) {
+                        } else if (event.key === Qt.Key_Up) {
                             drawer.moveSelection(-1);
                             event.accepted = true;
                         }
@@ -244,18 +254,18 @@ PanelWindow {
                 }
 
                 Text {
-                    x: parent.width - 56
-                    width: 44
+                    x: parent.width - 72
+                    width: 56
                     text: drawer.mode === "apps" ? drawer.visibleEntries.length + "/" + DesktopEntries.applications.values.filter((entry) => !entry.noDisplay).length : ""
-                    color: Apriell.Theme.sub
-                    font.family: Apriell.Theme.fontFamily
+                    color: Apriell.Theme.retroSecondary
+                    font.family: Apriell.Theme.retroFontFamily
                     font.pixelSize: 10
                     horizontalAlignment: Text.AlignRight
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }
 
-            Rectangle { width: panel.width; height: 1; color: Qt.rgba(1, 1, 1, 0.1) }
+            Rectangle { width: panel.width; height: 1; color: Apriell.Theme.retroDivider }
 
             Flickable {
                 id: listView
@@ -272,27 +282,9 @@ PanelWindow {
 
                     Text {
                         visible: drawer.mode === "apps" && !drawer.query && drawer.visibleEntries.length > 0
-                        text: "RECENT"
-                        color: Apriell.Theme.sub
-                        font.family: Apriell.Theme.fontFamily
-                        font.pixelSize: 10
-                        font.letterSpacing: 0.8
-                        leftPadding: 12
-                        topPadding: 6
-                        bottomPadding: 4
-                    }
-
-                    Repeater {
-                        id: recentRows
-                        model: drawer.visibleEntries.length > 0 && drawer.mode === "apps" ? Math.min(3, drawer.visibleEntries.length) : 0
-                        delegate: drawerRow
-                    }
-
-                    Text {
-                        visible: drawer.mode === "apps" && !drawer.query && drawer.visibleEntries.length > 3
                         text: "APPS"
-                        color: Apriell.Theme.sub
-                        font.family: Apriell.Theme.fontFamily
+                        color: Apriell.Theme.retroSecondary
+                        font.family: Apriell.Theme.retroFontFamily
                         font.pixelSize: 10
                         font.letterSpacing: 0.8
                         leftPadding: 12
@@ -301,13 +293,7 @@ PanelWindow {
                     }
 
                     Repeater {
-                        id: appRows
-                        model: drawer.mode === "apps" && !drawer.query ? Math.max(0, drawer.visibleEntries.length - 3) : 0
-                        delegate: drawerRow
-                    }
-
-                    Repeater {
-                        model: drawer.mode === "apps" && drawer.query ? drawer.visibleEntries.length : 0
+                        model: drawer.mode === "apps" ? drawer.visibleEntries.map((entry, index) => ({ entry: entry, entryIndex: index })) : []
                         delegate: drawerRow
                     }
 
@@ -315,28 +301,29 @@ PanelWindow {
                         visible: drawer.mode === "calc" || drawer.mode === "run"
                         width: rows.width
                         height: 38
-                        color: drawer.selectedIndex === 0 ? "#ffffff" : "transparent"
-                        Row {
+                        color: drawer.selectedIndex === 0 ? Apriell.Theme.retroHighlight : "transparent"
+                        Item {
                             anchors.fill: parent
-                            Rectangle { width: 3; height: parent.height; color: drawer.selectedIndex === 0 ? Apriell.Theme.solid : Qt.rgba(1, 1, 1, 0.3) }
+                            Rectangle { width: 3; height: parent.height; color: drawer.selectedIndex === 0 ? Apriell.Theme.retroBackground : Apriell.Theme.retroSecondary }
                             Text {
+                                x: 11
                                 width: rows.width - 126
                                 height: parent.height
                                 leftPadding: 8
                                 verticalAlignment: Text.AlignVCenter
                                 text: drawer.mode === "calc" ? drawer.modeValue : (drawer.modeValue || "command")
-                                color: drawer.selectedIndex === 0 ? Apriell.Theme.solid : Apriell.Theme.text
-                                font.family: Apriell.Theme.fontFamily
+                                color: drawer.selectedIndex === 0 ? Apriell.Theme.retroBackground : Apriell.Theme.retroText
+                                font.family: Apriell.Theme.retroFontFamily
                                 font.pixelSize: 12
                                 elide: Text.ElideRight
                             }
                             Text {
-                                x: rows.width - 114
+                                x: rows.width - 116
                                 width: 106
                                 height: parent.height
                                 text: drawer.mode === "calc" ? "Calculator · ↵ copy" : "Run in foot"
-                                color: drawer.selectedIndex === 0 ? "#2a2a2a" : Apriell.Theme.sub
-                                font.family: Apriell.Theme.fontFamily
+                                color: drawer.selectedIndex === 0 ? Apriell.Theme.retroInverse : Apriell.Theme.retroSecondary
+                                font.family: Apriell.Theme.retroFontFamily
                                 font.pixelSize: 9
                                 horizontalAlignment: Text.AlignRight
                                 verticalAlignment: Text.AlignVCenter
@@ -348,8 +335,8 @@ PanelWindow {
                     Text {
                         visible: drawer.mode === "apps" && drawer.visibleEntries.length === 0
                         text: "No matches"
-                        color: Apriell.Theme.sub
-                        font.family: Apriell.Theme.fontFamily
+                        color: Apriell.Theme.retroSecondary
+                        font.family: Apriell.Theme.retroFontFamily
                         font.pixelSize: 12
                         leftPadding: 10
                         topPadding: 14
@@ -357,14 +344,14 @@ PanelWindow {
                 }
             }
 
-            Rectangle { width: panel.width; height: 1; color: Qt.rgba(1, 1, 1, 0.1) }
+            Rectangle { width: panel.width; height: 1; color: Apriell.Theme.retroDivider }
 
-            Row {
+            Item {
                 width: panel.width
                 height: 29
-                Text { x: 12; text: "↑↓ move"; color: Apriell.Theme.sub; font.family: Apriell.Theme.fontFamily; font.pixelSize: 10 }
-                Text { x: 91; text: "↵ launch"; color: Apriell.Theme.sub; font.family: Apriell.Theme.fontFamily; font.pixelSize: 10 }
-                Text { x: 179; text: "esc close"; color: Apriell.Theme.sub; font.family: Apriell.Theme.fontFamily; font.pixelSize: 10 }
+                Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: "↑↓ move"; color: Apriell.Theme.retroSecondary; font.family: Apriell.Theme.retroFontFamily; font.pixelSize: 10 }
+                Text { x: 103; anchors.verticalCenter: parent.verticalCenter; text: "↵ launch"; color: Apriell.Theme.retroSecondary; font.family: Apriell.Theme.retroFontFamily; font.pixelSize: 10 }
+                Text { x: 218; anchors.verticalCenter: parent.verticalCenter; text: "esc close"; color: Apriell.Theme.retroSecondary; font.family: Apriell.Theme.retroFontFamily; font.pixelSize: 10 }
             }
         }
     }
@@ -377,8 +364,8 @@ PanelWindow {
         anchors.rightMargin: 12
         width: Math.min(340, toastText.implicitWidth + 24)
         height: toastText.implicitHeight + 18
-        color: "#111111"
-        border.color: Qt.rgba(1, 1, 1, 0.16)
+        color: Apriell.Theme.retroPanel
+        border.color: Apriell.Theme.retroHighlight
         z: 2
 
         Text {
@@ -386,8 +373,8 @@ PanelWindow {
             anchors.centerIn: parent
             width: Math.min(316, implicitWidth)
             text: drawer.feedback
-            color: Apriell.Theme.text
-            font.family: Apriell.Theme.fontFamily
+            color: Apriell.Theme.retroText
+            font.family: Apriell.Theme.retroFontFamily
             font.pixelSize: 11
             elide: Text.ElideRight
         }
@@ -408,31 +395,31 @@ PanelWindow {
     Component {
         id: drawerRow
         Rectangle {
-            required property int index
-            readonly property int entryIndex: parent === recentRows ? index : (drawer.query ? index : index + 3)
-            readonly property var entry: drawer.visibleEntries[entryIndex]
+            required property var modelData
+            readonly property int entryIndex: modelData.entryIndex
+            readonly property var entry: modelData.entry
             width: rows.width
             height: 38
-            color: entryIndex === drawer.selectedIndex ? "#ffffff" : "transparent"
+            color: entryIndex === drawer.selectedIndex ? Apriell.Theme.retroHighlight : "transparent"
 
-            Row {
+            Item {
                 anchors.fill: parent
                 Rectangle {
                     width: 3
                     height: parent.height
-                    color: entryIndex === drawer.selectedIndex ? Apriell.Theme.solid : Qt.rgba(1, 1, 1, 0.3)
+                    color: entryIndex === drawer.selectedIndex ? Apriell.Theme.retroBackground : Apriell.Theme.retroSecondary
                 }
                 Rectangle {
                     x: 11; y: 9
                     width: 22; height: 20
                     color: "transparent"
                     border.width: 1
-                    border.color: entryIndex === drawer.selectedIndex ? Qt.rgba(0, 0, 0, 0.5) : Qt.rgba(1, 1, 1, 0.3)
+                    border.color: entryIndex === drawer.selectedIndex ? Apriell.Theme.retroInverse : Apriell.Theme.retroSecondary
                     Text {
                         anchors.fill: parent
                         text: entry ? entry.name.trim().split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase() : "?"
-                        color: entryIndex === drawer.selectedIndex ? Apriell.Theme.solid : Apriell.Theme.text
-                        font.family: Apriell.Theme.fontFamily
+                        color: entryIndex === drawer.selectedIndex ? Apriell.Theme.retroBackground : Apriell.Theme.retroText
+                        font.family: Apriell.Theme.retroFontFamily
                         font.pixelSize: 9
                         font.bold: true
                         horizontalAlignment: Text.AlignHCenter
@@ -444,18 +431,19 @@ PanelWindow {
                     width: parent.width - 128
                     height: parent.height
                     text: entry ? entry.name : ""
-                    color: entryIndex === drawer.selectedIndex ? Apriell.Theme.solid : Apriell.Theme.text
-                    font.family: Apriell.Theme.fontFamily
+                    color: entryIndex === drawer.selectedIndex ? Apriell.Theme.retroBackground : Apriell.Theme.retroText
+                    font.family: Apriell.Theme.retroFontFamily
                     font.pixelSize: 12
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
                 }
                 Text {
+                    x: parent.width - 90
                     width: 78
                     height: parent.height
                     text: entry ? drawer.category(entry) : ""
-                    color: entryIndex === drawer.selectedIndex ? "#2a2a2a" : Apriell.Theme.sub
-                    font.family: Apriell.Theme.fontFamily
+                    color: entryIndex === drawer.selectedIndex ? Apriell.Theme.retroInverse : Apriell.Theme.retroSecondary
+                    font.family: Apriell.Theme.retroFontFamily
                     font.pixelSize: 10
                     verticalAlignment: Text.AlignVCenter
                     horizontalAlignment: Text.AlignRight
