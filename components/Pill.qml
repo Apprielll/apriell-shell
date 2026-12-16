@@ -7,7 +7,6 @@ Rectangle {
     default property alias content: row.data
     property string panel: ""
     property bool isOff: false
-    property bool invertOnHover: false
     readonly property bool hovered: hover.hovered
     readonly property color foreground: hovered ? Apriell.Theme.retroInverse : Apriell.Theme.retroText
 
