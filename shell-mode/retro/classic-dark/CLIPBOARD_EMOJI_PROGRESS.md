@@ -12,7 +12,7 @@ Reference: [Apriell_Shell_Retro_4d_Clipboard_Emoji.html](Apriell_Shell_Retro_4d_
 | C1 Clipboard history adapter | Done | 2026-12-16 | 2026-12-16 | Real text/image capture, persistence, preview, and isolated QML check |
 | C2 Clipboard panel | Done | 2026-12-16 | 2026-12-16 | Isolated runtime interactions and visual comparison recorded below |
 | C3 Clipboard paste | Done | 2026-12-16 | 2026-12-16 | Multiline text and PNG pasted into real applications; failure path checked |
-| C4 Emoji catalog and recents | Not started | — | — | Pending C4 |
+| C4 Emoji catalog and recents | Done | 2026-12-16 | 2026-12-16 | Licensed 1,870-entry catalog loads; private recents persist across restart |
 | C5 Emoji panel | Not started | — | — | Pending C5 |
 | C6 Shortcuts and integrated review | Not started | — | — | Pending C6 |
 
@@ -132,3 +132,17 @@ The additional preview check showed a valid `#50aabb` swatch, an underlined blue
 | Deviations and limits | A preliminary foot test received Ctrl+V as control byte `0x16`, because that terminal does not use Ctrl+V for paste; Mousepad supplied the real text check. The helper can verify clipboard ownership, focus, and key injection, but cannot generically prove that every target app accepts Ctrl+V. GIMP and Mousepad did accept it. The private test config disabled clipboard watchers to avoid capturing unrelated user selections. The active Apriell shell and Hyprland bindings were not restarted or changed. |
 | Commit or review identifier | No commit requested. |
 | Exit check and next phase | Passed for C3: a prior focused text app and image app received the corresponding controlled entries, focus returned before paste, and failure avoided success feedback or recency changes. C4 may begin. |
+
+### C4 — emoji catalog and recents
+
+| Field | Record |
+| --- | --- |
+| Date and status | 2026-12-16, Done |
+| Scope and files changed | Added `data/emoji/catalog.json`, `data/emoji/GEMOJI_LICENSE`, `helpers/EmojiData.py`, and `core/EmojiData.qml`. Registered the singleton in `qmldir` and started it from `shell.qml`. Updated the plan and this record. C5 owns the visual panel and copy action. |
+| Source, version, and license | The catalog was generated from `github/gemoji` tag `v4.1.0`, `db/emoji.json`, with source SHA-256 `b174ae2aeb321b52f64adb9ff412f966a7f338839d780784dd15dcad702c2dd6`. The source is MIT licensed by GitHub, Inc.; its full license is included as `GEMOJI_LICENSE`. The package contains Unicode sequences, descriptions, primary aliases, all aliases and tags as keywords, and mapped Apriell categories. No image assets or sample recent selections are bundled. Source: https://github.com/github/gemoji/tree/v4.1.0 and license: https://github.com/github/gemoji/blob/v4.1.0/LICENSE. |
+| Categories and persistence | The 1,870 entries map to Smileys 166, Gestures 363, Nature 152, Food 133, Activity 85, Travel 487 including flags, Objects 261, and Symbols 223. Recent starts empty, keeps the latest 24 distinct real selections, and is stored at `${XDG_DATA_HOME:-$HOME/.local/share}/apriell/emoji/recent.json`. The private directory and file were observed with modes 700 and 600. Invalid selections are rejected. |
+| Static checks | `qmllint core/EmojiData.qml shell.qml`, Python `ast.parse` for `helpers/EmojiData.py`, and `git diff --check` passed. No comments were added to project files. |
+| Quickshell runtime check | Quickshell 0.3.2 revision `9b0f339b19057f4731bf3b48293307d7ef241671` loaded an isolated config from `/tmp/apriell-c4-preview`. Its IPC reported `loaded:true`, 1,870 entries, no error, and an empty initial recent list. Search found `👩‍💻` from both `woman technologist` and `woman_technologist`, and a two-word `smile happy` search found three entries. The eight category counts summed to 1,870. Selecting `👩‍💻` through QML created the private recent file, and a restarted isolated Quickshell instance loaded it as one Recent entry. Its log showed no QML warnings or errors. |
+| Deviations and limits | The catalog is a pinned data snapshot; newer Unicode additions require a deliberate update. The live Apriell instance was not restarted, so this turn did not exercise the new singleton inside the full shell. C5 will test the panel, visual reference, keyboard navigation, and clipboard copy. No active shell or Hyprland binding was changed. |
+| Commit or review identifier | No commit requested. |
+| Exit check and next phase | Passed for C4: representative single and multi-codepoint emoji, search, all categories, and restart-persistent recents loaded on Quickshell 0.3.2. C5 may begin. |

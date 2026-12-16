@@ -5,6 +5,7 @@ import Quickshell
 
 ShellRoot {
     Component.onCompleted: {
+        Apriell.EmojiData.start();
         Apriell.ClipboardHistory.start();
     }
 
