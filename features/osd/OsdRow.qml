@@ -15,7 +15,7 @@ Item {
     signal dragChanged(bool dragging)
 
     implicitWidth: parent ? parent.width : 0
-    implicitHeight: 32
+    implicitHeight: 36
 
     Row {
         anchors.fill: parent
@@ -31,7 +31,6 @@ Item {
             Icon {
                 anchors.centerIn: parent
                 name: row.icon
-                stroke: Apriell.Theme.text
             }
 
             TapHandler {
@@ -45,8 +44,8 @@ Item {
             height: parent.height
             verticalAlignment: Text.AlignVCenter
             text: row.label
-            color: Apriell.Theme.sub
-            font.family: Apriell.Theme.fontFamily
+            color: Apriell.Theme.retroSecondary
+            font.family: Apriell.Theme.retroFontFamily
             font.pixelSize: 11
             font.letterSpacing: 0.8
         }
@@ -68,12 +67,12 @@ Item {
                         required property int index
                         width: Math.max(0, Math.min(6, track.width - index * 8))
                         height: 10
-                        color: Qt.rgba(1, 1, 1, 0.14)
+                        color: Apriell.Theme.retroDivider
 
                         Rectangle {
                             width: Math.max(0, Math.min(parent.width, track.width * row.value / 100 - index * 8))
                             height: parent.height
-                            color: Apriell.Theme.hi
+                            color: Apriell.Theme.retroHighlight
                             opacity: row.muted ? 0.25 : 1
                         }
                     }
@@ -94,9 +93,6 @@ Item {
                 }
                 onReleased: row.dragChanged(false)
                 onCanceled: row.dragChanged(false)
-            }
-
-            WheelHandler {
                 onWheel: (event) => {
                     row.setValue(row.value + (event.angleDelta.y > 0 ? 5 : -5));
                     event.accepted = true;
@@ -110,8 +106,8 @@ Item {
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: row.muted ? "MUTE" : String(Math.round(row.value))
-            color: Apriell.Theme.text
-            font.family: Apriell.Theme.fontFamily
+            color: Apriell.Theme.retroText
+            font.family: Apriell.Theme.retroFontFamily
             font.pixelSize: 12
         }
     }

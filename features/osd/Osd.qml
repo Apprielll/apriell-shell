@@ -93,9 +93,9 @@ Scope {
 
         screen: osd.modelData
         anchors.bottom: true
-        margins.bottom: 8
+        margins.bottom: 5
         implicitWidth: osd.onFocusedScreen ? Math.min(340, screen.width * 0.92) : 1
-        implicitHeight: surface.implicitHeight
+        implicitHeight: surface.implicitHeight + Apriell.Theme.retroShadowOffset
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
         visible: osd.onFocusedScreen && (osd.shown || surface.opacity > 0.01)
@@ -108,12 +108,24 @@ Scope {
         }
 
         Rectangle {
+            x: surface.x + Apriell.Theme.retroShadowOffset
+            y: surface.y + Apriell.Theme.retroShadowOffset
+            width: surface.width
+            height: surface.height
+            color: Apriell.Theme.retroShadow
+            opacity: surface.opacity
+        }
+
+        Rectangle {
             id: surface
             width: panel.width
-            implicitHeight: rows.implicitHeight + 24
+            implicitHeight: rows.implicitHeight + 4
+            height: implicitHeight
             y: osd.shown ? 0 : 14
             opacity: osd.shown ? 1 : 0
-            color: Qt.rgba(10 / 255, 10 / 255, 10 / 255, 0.94)
+            color: Apriell.Theme.retroPanel
+            border.width: Apriell.Theme.retroPanelOutline
+            border.color: Apriell.Theme.retroHighlight
 
             Behavior on y {
                 NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
@@ -122,15 +134,11 @@ Scope {
                 NumberAnimation { duration: 160 }
             }
 
-            Rectangle { x: 0; y: 0; width: parent.width; height: 1; color: Qt.rgba(1, 1, 1, 0.16) }
-            Rectangle { x: 0; y: 0; width: 1; height: parent.height; color: Qt.rgba(1, 1, 1, 0.16) }
-            Rectangle { x: parent.width - 1; y: 0; width: 1; height: parent.height; color: Qt.rgba(1, 1, 1, 0.16) }
-
             Column {
                 id: rows
                 anchors.fill: parent
-                anchors.topMargin: 12
-                anchors.bottomMargin: 12
+                anchors.topMargin: 2
+                anchors.bottomMargin: 2
 
                 Apriell.OsdRow {
                     width: rows.width
@@ -149,7 +157,7 @@ Scope {
                     width: rows.width - 20
                     height: 1
                     x: 10
-                    color: Qt.rgba(1, 1, 1, 0.1)
+                    color: Apriell.Theme.retroDivider
                     visible: Apriell.Brightness.available && osd.showBoth
                 }
 
@@ -180,11 +188,12 @@ Scope {
         WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
-        HoverHandler {
-            onHoveredChanged: osd.setZoneHovered(hovered)
-        }
-
-        WheelHandler {
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.NoButton
+            hoverEnabled: true
+            onEntered: osd.setZoneHovered(true)
+            onExited: osd.setZoneHovered(false)
             onWheel: (event) => {
                 Apriell.Audio.setVolume(Apriell.Audio.volume * 100 + (event.angleDelta.y > 0 ? 5 : -5));
                 event.accepted = true;
