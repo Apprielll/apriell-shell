@@ -85,6 +85,7 @@ Acceptance for R8 includes one bar per monitor; one shared open popup; 200 ms de
 | 2026-12-16 | R6 | Done | The compact retro OSD was compared with the HTML and verified against real Pipewire and backlight values. Hover, mute, track and zone scrolling, dragging, and dismissal were exercised in an isolated preview. Details and limits are recorded below. |
 | 2026-12-16 | R7 | Done | Restyled the real-file wallpaper picker and screenshot selector, fixed wallpaper state writing, and verified preview, revert, apply, restart persistence, selector controls, and direct capture in an isolated run. Details and limits are recorded below. |
 | 2026-12-16 | R8 | Done | Removed the remaining legacy palette and shared-component branches, compared the integrated bar and panels with the HTML and phase evidence, and updated shell documentation. Details and limits are recorded below. |
+| 2026-12-16 | Font alignment | Done | Bundled the official Pixelify Sans variable TTF and OFL license under `assets/fonts/`, loaded it through `core/Theme.qml`, and kept JetBrains Mono as a load-failure fallback. An isolated Quickshell 0.3.2 preview reported `Pixelify Sans` as the active Qt family and rendered the 30 px bar with the mock's pixel lettering. The active shell was then restarted by request; its single live bar showed the new font and its fresh log had no QML errors. |
 
 ### R8 phase log
 

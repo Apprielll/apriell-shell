@@ -15,8 +15,7 @@ Singleton {
     readonly property color retroShadow: "#dedbd2"
     readonly property color retroDivider: "#403e3b"
     readonly property color retroInputFocus: "#3a3935"
-    readonly property string retroTargetFontFamily: "Pixelify Sans"
-    readonly property string retroFontFamily: "JetBrains Mono"
+    readonly property string retroFontFamily: pixelifyFont.status === FontLoader.Ready ? pixelifyFont.name : "JetBrains Mono"
     readonly property int retroFontSize: 13
     readonly property int retroBarHeight: 30
     readonly property int retroControlHeight: 24
@@ -25,4 +24,9 @@ Singleton {
     readonly property int retroHoverDuration: 150
     readonly property int retroRowDuration: 120
     readonly property int retroPanelDuration: 160
+
+    FontLoader {
+        id: pixelifyFont
+        source: Qt.resolvedUrl("../assets/fonts/PixelifySans[wght].ttf")
+    }
 }

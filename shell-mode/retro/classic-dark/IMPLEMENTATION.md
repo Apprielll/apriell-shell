@@ -4,11 +4,11 @@ The Quickshell UI composed by `shell.qml` uses the retro palette and square geom
 
 The bar reads live Hyprland workspaces and window titles, Bluetooth, NetworkManager, UPower, and the clock. Its six panels retain real window actions, connectivity and battery data, calendar sync, manual events, and power confirmations. The launcher reads installed desktop entries. Notifications use the Quickshell notification server. The OSD uses live audio and brightness state. Wallpaper selection discovers files in `~/Pictures/Wallpapers`, previews them, and saves the chosen path under `~/.local/state/apriell/wallpaper`. Screenshot capture uses the existing helper and single- or multi-screen selection path. The mock's device names, PIDs, events, applications, and generated wallpapers are not shipped as live data.
 
-## Visible differences from the HTML
+## Typography and remaining differences
 
 | Area | Implemented result |
 | --- | --- |
-| Font | Pixelify Sans was unavailable on this host; the theme uses installed JetBrains Mono. This changes text width and glyph shape. |
+| Font | The [Google Fonts Pixelify Sans](https://github.com/google/fonts/tree/main/ofl/pixelifysans) variable TTF and its OFL license are bundled under `assets/fonts/` and loaded by `core/Theme.qml`. JetBrains Mono remains the fallback if the TTF cannot load. |
 | Live text and lists | Clock, title, workspace, device, battery, network, calendar, notification, application, and wallpaper content reflects the user's system, so widths and rows differ from the samples. |
 | Floating panels | The QML panels use solid charcoal and hard offset shadows under the migration visual contract. Browser blur and the HTML's partial transparency are not used. |
 | Launcher recent group | Omitted until a real recent application usage source exists. |
