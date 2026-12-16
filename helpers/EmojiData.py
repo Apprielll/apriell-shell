@@ -1,5 +1,6 @@
 import json
 import os
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -48,6 +49,19 @@ def select(value):
     return 0
 
 
+def copy(value):
+    if value not in {item["emoji"] for item in catalog()}:
+        return 1
+    payload = value.encode("utf-8")
+    result = subprocess.run(["wl-copy", "--type", "text/plain;charset=utf-8"], input=payload, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3)
+    if result.returncode != 0:
+        return 1
+    result = subprocess.run(["wl-paste", "--no-newline", "--type", "text/plain;charset=utf-8"], capture_output=True, timeout=3)
+    if result.returncode != 0 or result.stdout != payload:
+        return 1
+    return select(value)
+
+
 def main():
     if len(sys.argv) == 2 and sys.argv[1] == "catalog":
         sys.stdout.buffer.write(CATALOG.read_bytes())
@@ -57,11 +71,13 @@ def main():
         return 0
     if len(sys.argv) == 3 and sys.argv[1] == "select":
         return select(sys.argv[2])
+    if len(sys.argv) == 3 and sys.argv[1] == "copy":
+        return copy(sys.argv[2])
     return 2
 
 
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except (OSError, ValueError, KeyError, json.JSONDecodeError):
+    except (OSError, ValueError, KeyError, json.JSONDecodeError, subprocess.SubprocessError):
         raise SystemExit(1)

@@ -37,4 +37,12 @@ Scope {
     Apriell.ClipboardPasteToast {
         modelData: root.modelData
     }
+
+    Apriell.EmojiPanel {
+        modelData: root.modelData
+    }
+
+    Apriell.EmojiCopyToast {
+        modelData: root.modelData
+    }
 }

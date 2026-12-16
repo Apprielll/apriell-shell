@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import ".." as Apriell
 pragma Singleton
 
 Singleton {
@@ -14,8 +15,70 @@ Singleton {
     property bool loaded: false
     property bool started: false
     property var pendingRecent: []
+    property var pendingCopyRecent: []
+    property string screenName: ""
+    property bool opened: false
+    property string feedback: ""
+    property string feedbackScreen: ""
+    property bool feedbackError: false
+    property string copyingEmoji: ""
+    property string copyingName: ""
 
     signal selectionFinished(string emoji, bool success)
+    signal copyFinished(string emoji, bool success)
+
+    function registerScreen(name) {
+        if (!screenName && name)
+            screenName = name;
+    }
+
+    function fallbackScreen() {
+        const screens = Quickshell.screens;
+        return screens && screens.length && screens[0].name ? screens[0].name : "";
+    }
+
+    function open(screen) {
+        const target = screen || screenName || fallbackScreen();
+        if (!target)
+            return;
+        screenName = target;
+        opened = true;
+        Apriell.PanelController.open(target + ":emoji");
+    }
+
+    function close() {
+        opened = false;
+        if (Apriell.PanelController.current === screenName + ":emoji")
+            Apriell.PanelController.closeNow();
+    }
+
+    function toggle(screen) {
+        if (opened && (!screen || screen === screenName))
+            close();
+        else
+            open(screen);
+    }
+
+    function showFeedback(message, failed) {
+        feedback = message;
+        feedbackScreen = screenName;
+        feedbackError = failed;
+        feedbackTimer.restart();
+    }
+
+    function copy(emoji) {
+        if (!loaded || copyProcess.running)
+            return false;
+        const item = entries.find(entry => entry.emoji === emoji);
+        if (!item)
+            return false;
+        copyingEmoji = emoji;
+        copyingName = item.name;
+        pendingCopyRecent = [];
+        copyProcess.command = ["python3", helper, "copy", emoji];
+        copyProcess.running = true;
+        return true;
+    }
 
     function start() {
         if (started)
@@ -61,6 +124,20 @@ Singleton {
     }
 
     property string selectedEmoji: ""
+
+    Connections {
+        target: Apriell.PanelController
+        function onCurrentChanged() {
+            if (root.opened && Apriell.PanelController.current !== root.screenName + ":emoji")
+                root.opened = false;
+        }
+    }
+
+    Timer {
+        id: feedbackTimer
+        interval: 1800
+        onTriggered: root.feedback = ""
+    }
 
     Process {
         id: catalogProcess
@@ -128,4 +205,32 @@ Singleton {
         }
     }
 
+    Process {
+        id: copyProcess
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const values = JSON.parse(text);
+                    if (Array.isArray(values))
+                        root.pendingCopyRecent = values;
+                } catch (exception) {
+                    root.pendingCopyRecent = [];
+                }
+            }
+        }
+        onExited: (exitCode) => {
+            const success = exitCode === 0 && root.pendingCopyRecent.length > 0 && root.pendingCopyRecent[0] === root.copyingEmoji;
+            if (success) {
+                root.recentValues = root.pendingCopyRecent;
+                root.close();
+                root.showFeedback("Copied " + root.copyingEmoji + "  " + root.copyingName, false);
+            } else {
+                root.error = "Could not copy emoji";
+                root.showFeedback("Could not copy emoji", true);
+            }
+            root.copyFinished(root.copyingEmoji, success);
+            root.copyingEmoji = "";
+            root.copyingName = "";
+        }
+    }
 }
