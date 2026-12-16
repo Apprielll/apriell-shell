@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Hyprland
 import ".." as Apriell
@@ -26,8 +25,8 @@ PopupWindow {
     anchor.adjustment: centeredOnTarget ? PopupAdjustment.FlipX | PopupAdjustment.SlideX : PopupAdjustment.All
     anchor.margins.top: centeredOnTarget ? 0 : 6
     grabFocus: false
-    implicitWidth: panelWidth
-    implicitHeight: Math.max(2, holder.childrenRect.height + 2)
+    implicitWidth: panelWidth + Apriell.Theme.retroShadowOffset
+    implicitHeight: Math.max(2, holder.implicitHeight + 4) + Apriell.Theme.retroShadowOffset
     color: "transparent"
     visible: shown || frame.opacity > 0.01
 
@@ -37,13 +36,23 @@ PopupWindow {
     }
 
     Rectangle {
+        x: Apriell.Theme.retroShadowOffset
+        y: Apriell.Theme.retroShadowOffset
+        width: frame.width
+        height: frame.height
+        color: Apriell.Theme.retroShadow
+        opacity: frame.opacity
+    }
+
+    Rectangle {
         id: frame
 
-        anchors.fill: parent
-        color: "#111111"
-        border.color: Qt.rgba(1, 1, 1, 0.16)
+        width: win.panelWidth
+        height: parent.height - Apriell.Theme.retroShadowOffset
+        color: Apriell.Theme.retroPanel
+        border.width: Apriell.Theme.retroPanelOutline
+        border.color: Apriell.Theme.retroHighlight
         opacity: win.shown ? 1 : 0
-        layer.enabled: true
 
         HoverHandler {
             onHoveredChanged: hovered ? Apriell.PanelController.keep() : Apriell.PanelController.scheduleClose()
@@ -52,21 +61,14 @@ PopupWindow {
         Column {
             id: holder
 
-            width: parent.width - 2
-            x: 1
-            y: 1
-        }
-
-        layer.effect: MultiEffect {
-            shadowEnabled: true
-            shadowBlur: 0.55
-            shadowVerticalOffset: 8
-            shadowColor: Qt.rgba(0, 0, 0, 0.55)
+            width: parent.width - 4
+            x: 2
+            y: 2
         }
 
         Behavior on opacity {
             NumberAnimation {
-                duration: 160
+                duration: Apriell.Theme.retroPanelDuration
             }
 
         }

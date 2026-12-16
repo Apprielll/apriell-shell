@@ -9,12 +9,13 @@ Rectangle {
     property bool isOff: false
     property bool invertOnHover: false
     readonly property bool hovered: hover.hovered
+    readonly property color foreground: hovered ? Apriell.Theme.retroInverse : Apriell.Theme.retroText
 
     signal clicked()
 
-    implicitHeight: 24
+    implicitHeight: Apriell.Theme.retroControlHeight
     implicitWidth: row.implicitWidth + 18
-    color: invertOnHover && hover.hovered ? Apriell.Theme.hi : hover.hovered ? Apriell.Theme.hover : Apriell.Theme.pill
+    color: hovered ? Apriell.Theme.retroHighlight : "transparent"
     opacity: isOff ? 0.45 : 1
 
     Row {
@@ -40,7 +41,7 @@ Rectangle {
 
     Behavior on color {
         ColorAnimation {
-            duration: 150
+            duration: Apriell.Theme.retroHoverDuration
         }
 
     }

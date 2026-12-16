@@ -5,7 +5,7 @@ Canvas {
     id: root
 
     property string name: "clock"
-    property color stroke: Apriell.Theme.text
+    property color stroke: Apriell.Theme.retroText
 
     width: 14
     height: 14
@@ -13,7 +13,7 @@ Canvas {
         const c = getContext("2d");
         c.reset();
         c.strokeStyle = root.stroke;
-        c.lineWidth = 1.7;
+        c.lineWidth = 2;
         c.lineCap = "round";
         c.lineJoin = "round";
         const line = (x1, y1, x2, y2) => {
