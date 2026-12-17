@@ -9,8 +9,15 @@ Singleton {
     id: root
 
     readonly property string helper: Qt.resolvedUrl("../helpers/ClipboardHistory.py").toString().replace("file://", "")
+    readonly property string qrHelper: Qt.resolvedUrl("../helpers/ClipboardQR.py").toString().replace("file://", "")
     property var entries: []
     property var preview: ({})
+    property var qrPreview: ({})
+    property var qrResult: ({})
+    property string qrError: ""
+    property bool qrBusy: false
+    property int qrRequestedId: -1
+    property int qrProcessId: -1
     property string error: ""
     property string screenName: ""
     property bool opened: false
@@ -99,6 +106,36 @@ Singleton {
         preview = ({});
         if (!clearProcess.running)
             clearProcess.running = true;
+    }
+
+    function startQr(identifier) {
+        qrProcessId = identifier;
+        qrResult = ({});
+        qrBusy = true;
+        qrProcess.command = ["python3", qrHelper, "encode", String(identifier)];
+        qrProcess.running = true;
+    }
+
+    function loadQr(identifier) {
+        qrRequestedId = identifier;
+        qrPreview = ({});
+        qrError = "";
+        if (identifier < 0) {
+            clearQr();
+            return;
+        }
+        if (!qrProcess.running && !qrClearProcess.running)
+            startQr(identifier);
+    }
+
+    function clearQr() {
+        qrRequestedId = -1;
+        qrPreview = ({});
+        qrError = "";
+        qrBusy = false;
+        qrProcess.running = false;
+        if (!qrClearProcess.running)
+            qrClearProcess.running = true;
     }
 
     function remove(identifier) {
@@ -306,6 +343,41 @@ Singleton {
         onExited: (exitCode) => {
             if (exitCode !== 0 && !root.previewCancelled)
                 root.error = "Clipboard preview unavailable";
+        }
+    }
+
+    Process {
+        id: qrProcess
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.qrResult = JSON.parse(text);
+                } catch (exception) {
+                    root.qrResult = ({ok: false, error: "QR preview unavailable"});
+                }
+            }
+        }
+        onExited: (exitCode) => {
+            if (root.qrRequestedId === root.qrProcessId) {
+                root.qrBusy = false;
+                if (exitCode === 0 && root.qrResult.ok && root.qrResult.id === root.qrProcessId)
+                    root.qrPreview = root.qrResult;
+                else
+                    root.qrError = root.qrResult.error || "QR preview unavailable";
+            } else if (root.qrRequestedId >= 0 && !qrClearProcess.running) {
+                root.startQr(root.qrRequestedId);
+            } else if (root.qrRequestedId < 0 && !qrClearProcess.running) {
+                qrClearProcess.running = true;
+            }
+        }
+    }
+
+    Process {
+        id: qrClearProcess
+        command: ["python3", root.qrHelper, "clear"]
+        onExited: {
+            if (root.qrRequestedId >= 0 && !qrProcess.running)
+                root.startQr(root.qrRequestedId);
         }
     }
 

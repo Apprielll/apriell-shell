@@ -17,6 +17,7 @@ PanelWindow {
     property string feedback: ""
     property bool panelShown: false
     property bool closing: false
+    property bool qrMode: false
     property double clockNow: Date.now()
 
     screen: modelData
@@ -96,6 +97,8 @@ PanelWindow {
         const retained = filteredEntries.findIndex((entry) => entry.id === previous);
         selectedIndex = filteredEntries.length ? (retained >= 0 ? retained : reset ? 0 : Math.max(0, Math.min(oldIndex, filteredEntries.length - 1))) : -1;
         selectedId = selectedIndex >= 0 ? filteredEntries[selectedIndex].id : -1;
+        if (qrMode && selectedId !== previous)
+            Apriell.ClipboardHistory.loadQr(selectedId);
         const rows = [];
         if (!query && filteredEntries.some((entry) => entry.pinned))
             rows.push({section: "Pinned"});
@@ -119,6 +122,8 @@ PanelWindow {
             return;
         selectedIndex = index;
         selectedId = filteredEntries[index].id;
+        if (qrMode)
+            Apriell.ClipboardHistory.loadQr(selectedId);
         previewTimer.restart();
         Qt.callLater(scrollSelected);
     }
@@ -159,10 +164,21 @@ PanelWindow {
         feedbackTimer.restart();
     }
 
+    function toggleQr() {
+        if (qrMode) {
+            qrMode = false;
+            Apriell.ClipboardHistory.clearQr();
+        } else {
+            qrMode = true;
+            Apriell.ClipboardHistory.loadQr(selectedId);
+        }
+    }
+
     onOpenedChanged: {
         if (opened) {
             closeTimer.stop();
             closing = false;
+            qrMode = false;
             searchField.text = "";
             selectedIndex = 0;
             selectedId = -1;
@@ -174,6 +190,7 @@ PanelWindow {
             panelShown = false;
             closeTimer.restart();
             Apriell.ClipboardHistory.clearPreview();
+            Apriell.ClipboardHistory.clearQr();
         }
     }
 
@@ -305,6 +322,9 @@ PanelWindow {
                         if (event.key === Qt.Key_Escape) {
                             Apriell.ClipboardHistory.close();
                             event.accepted = true;
+                        } else if (event.key === Qt.Key_Q && (event.modifiers & Qt.ControlModifier)) {
+                            panelWindow.toggleQr();
+                            event.accepted = true;
                         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                             panelWindow.requestPaste();
                             event.accepted = true;
@@ -352,6 +372,7 @@ PanelWindow {
                     y: 0
                     width: panelWindow.narrow ? parent.width : Math.round(parent.width / 2.1)
                     height: parent.height
+                    visible: !panelWindow.narrow || !panelWindow.qrMode
                     clip: true
                     contentHeight: listColumn.implicitHeight + 4
                     boundsBehavior: Flickable.StopAtBounds
@@ -456,7 +477,8 @@ PanelWindow {
                                     onEntered: panelWindow.select(modelData.index)
                                     onClicked: {
                                         panelWindow.select(modelData.index);
-                                        panelWindow.requestPaste();
+                                        if (!panelWindow.qrMode)
+                                            panelWindow.requestPaste();
                                     }
                                 }
                             }
@@ -487,10 +509,10 @@ PanelWindow {
 
                 Flickable {
                     id: previewFlick
-                    x: listFlick.width + 1
+                    x: panelWindow.narrow ? 0 : listFlick.width + 1
                     width: Math.max(0, parent.width - x)
                     height: parent.height
-                    visible: !panelWindow.narrow
+                    visible: !panelWindow.narrow || panelWindow.qrMode
                     clip: true
                     contentHeight: previewColumn.implicitHeight + 24
                     boundsBehavior: Flickable.StopAtBounds
@@ -506,7 +528,7 @@ PanelWindow {
 
                         Text {
                             width: parent.width
-                            text: previewColumn.entry ? panelWindow.kind(previewColumn.entry).toUpperCase() + " · " + panelWindow.age(previewColumn.entry).toUpperCase() + " AGO" + (previewColumn.entry.pinned ? " · PINNED" : "") + (panelWindow.kind(previewColumn.entry) === "Image" ? "" : " · " + previewColumn.entry.characters + " CHARS") : ""
+                            text: previewColumn.entry ? (panelWindow.qrMode ? "QR CODE · " : "") + panelWindow.kind(previewColumn.entry).toUpperCase() + " · " + panelWindow.age(previewColumn.entry).toUpperCase() + " AGO" + (previewColumn.entry.pinned ? " · PINNED" : "") + (panelWindow.kind(previewColumn.entry) === "Image" ? "" : " · " + previewColumn.entry.characters + " CHARS") : ""
                             color: Apriell.Theme.retroSecondary
                             font.family: Apriell.Theme.retroFontFamily
                             font.pixelSize: 11
@@ -515,9 +537,59 @@ PanelWindow {
                         }
 
                         Rectangle {
+                            width: panelWindow.qrMode ? 120 : 112
+                            height: 28
+                            visible: !!previewColumn.entry
+                            color: panelWindow.qrMode ? Apriell.Theme.retroHighlight : "transparent"
+                            border.width: 1
+                            border.color: Apriell.Theme.retroHighlight
+                            Text {
+                                anchors.centerIn: parent
+                                text: panelWindow.qrMode ? "BACK TO TEXT" : "SHOW AS QR"
+                                color: panelWindow.qrMode ? Apriell.Theme.retroBackground : Apriell.Theme.retroText
+                                font.family: Apriell.Theme.retroFontFamily
+                                font.pixelSize: 11
+                            }
+                            MouseArea { anchors.fill: parent; onClicked: panelWindow.toggleQr() }
+                        }
+
+                        Rectangle {
+                            width: Math.min(290, parent.width)
+                            height: width
+                            visible: panelWindow.qrMode && Apriell.ClipboardHistory.qrPreview.id === (previewColumn.entry ? previewColumn.entry.id : -1) && !!Apriell.ClipboardHistory.qrPreview.path
+                            color: "white"
+                            Image {
+                                anchors.fill: parent
+                                source: Apriell.ClipboardHistory.qrPreview.path || ""
+                                fillMode: Image.PreserveAspectFit
+                                smooth: false
+                                cache: false
+                            }
+                        }
+
+                        Text {
+                            width: parent.width
+                            visible: panelWindow.qrMode && (!Apriell.ClipboardHistory.qrPreview.path || Apriell.ClipboardHistory.qrBusy)
+                            text: !previewColumn.entry ? "Select a clipboard entry" : Apriell.ClipboardHistory.qrBusy ? "Generating QR locally..." : Apriell.ClipboardHistory.qrError || "QR preview unavailable"
+                            color: Apriell.ClipboardHistory.qrError ? Apriell.Theme.retroHighlight : Apriell.Theme.retroSecondary
+                            font.family: Apriell.Theme.retroFontFamily
+                            font.pixelSize: 12
+                            wrapMode: Text.Wrap
+                        }
+
+                        Text {
+                            width: parent.width
+                            visible: panelWindow.qrMode && !!Apriell.ClipboardHistory.qrPreview.path
+                            text: "Generated locally · scan with another device"
+                            color: Apriell.Theme.retroSecondary
+                            font.family: Apriell.Theme.retroFontFamily
+                            font.pixelSize: 11
+                        }
+
+                        Rectangle {
                             width: parent.width
                             height: 90
-                            visible: !!previewColumn.entry && panelWindow.kind(previewColumn.entry) === "Color" && !!previewColumn.loaded.text
+                            visible: !panelWindow.qrMode && !!previewColumn.entry && panelWindow.kind(previewColumn.entry) === "Color" && !!previewColumn.loaded.text
                             color: previewColumn.loaded.text || "transparent"
                             border.width: 2
                             border.color: Apriell.Theme.retroHighlight
@@ -526,7 +598,7 @@ PanelWindow {
                         Rectangle {
                             width: parent.width
                             height: 150
-                            visible: !!previewColumn.entry && panelWindow.kind(previewColumn.entry) === "Image" && !!previewColumn.loaded.path
+                            visible: !panelWindow.qrMode && !!previewColumn.entry && panelWindow.kind(previewColumn.entry) === "Image" && !!previewColumn.loaded.path
                             color: "transparent"
                             border.width: 2
                             border.color: Apriell.Theme.retroHighlight
@@ -542,7 +614,7 @@ PanelWindow {
                         Text {
                             width: parent.width
                             text: previewColumn.entry && panelWindow.kind(previewColumn.entry) === "Image" ? previewColumn.entry.mime + " · " + panelWindow.formatSize(previewColumn.entry.size) : previewColumn.loaded.text || ""
-                            visible: !!previewColumn.entry && !!previewColumn.loaded.id
+                            visible: !panelWindow.qrMode && !!previewColumn.entry && !!previewColumn.loaded.id
                             color: panelWindow.kind(previewColumn.entry || {mime: "", summary: ""}) === "Link" ? "#7fb0d4" : panelWindow.kind(previewColumn.entry || {mime: "", summary: ""}) === "Command" ? "#8fbf7a" : Apriell.Theme.retroText
                             font.family: "JetBrains Mono"
                             font.pixelSize: 13
@@ -569,7 +641,7 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 16
                     Repeater {
-                        model: ["↑↓ move", "↵ paste", "del remove", "ctrl+p pin", "esc close"]
+                        model: ["↑↓ move", "↵ paste", "del remove", "ctrl+p pin", panelWindow.qrMode ? "ctrl+q text" : "ctrl+q QR", "esc close"]
                         delegate: Text {
                             required property string modelData
                             text: modelData
