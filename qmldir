@@ -10,6 +10,7 @@ singleton Screenshot 1.0 core/Screenshot.qml
 singleton Wallpaper 1.0 core/Wallpaper.qml
 singleton ClipboardHistory 1.0 core/ClipboardHistory.qml
 singleton Snippets 1.0 core/Snippets.qml
+singleton Passwords 1.0 core/Passwords.qml
 singleton EmojiData 1.0 core/EmojiData.qml
 RetroToast 1.0 components/RetroToast.qml
 Bar 1.0 features/topbar/Bar.qml
@@ -25,5 +26,7 @@ ClipboardPanel 1.0 features/clipboard/ClipboardPanel.qml
 ClipboardPasteToast 1.0 features/clipboard/ClipboardPasteToast.qml
 SnippetPanel 1.0 features/snippets/SnippetPanel.qml
 SnippetToast 1.0 features/snippets/SnippetToast.qml
+PasswordPanel 1.0 features/passwords/PasswordPanel.qml
+PasswordToast 1.0 features/passwords/PasswordToast.qml
 EmojiPanel 1.0 features/emoji/EmojiPanel.qml
 EmojiCopyToast 1.0 features/emoji/EmojiCopyToast.qml

@@ -46,6 +46,14 @@ Scope {
         modelData: root.modelData
     }
 
+    Apriell.PasswordPanel {
+        modelData: root.modelData
+    }
+
+    Apriell.PasswordToast {
+        modelData: root.modelData
+    }
+
     Apriell.EmojiPanel {
         modelData: root.modelData
     }
