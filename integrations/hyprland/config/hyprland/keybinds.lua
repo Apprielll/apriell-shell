@@ -5,6 +5,7 @@ local fn = require("hyprland.functions")
 hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd("qs ipc -c apriell call launcher toggle"), { release = true })
 
 hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("qs ipc -c apriell call wallpaper toggle"))
+hl.bind("SUPER + L", hl.dsp.exec_cmd("qs ipc -c apriell call lock lock"))
 
 -- Misc
 hl.bind("SUPER + CTRL + ALT + Delete", hl.dsp.exec_cmd("hyprctl dispatch exit"))

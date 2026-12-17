@@ -8,6 +8,7 @@ singleton Audio 1.0 core/Audio.qml
 singleton Brightness 1.0 core/Brightness.qml
 singleton Screenshot 1.0 core/Screenshot.qml
 singleton Wallpaper 1.0 core/Wallpaper.qml
+singleton LockScreen 1.0 core/LockScreen.qml
 singleton ClipboardHistory 1.0 core/ClipboardHistory.qml
 singleton Snippets 1.0 core/Snippets.qml
 singleton Passwords 1.0 core/Passwords.qml
@@ -22,6 +23,7 @@ Screen 1.0 features/Screen.qml
 ScreenshotSelector 1.0 features/ScreenshotSelector.qml
 WallpaperBackground 1.0 features/WallpaperBackground.qml
 WallpaperPicker 1.0 features/WallpaperPicker.qml
+LockSurface 1.0 features/lock/LockSurface.qml
 ClipboardPanel 1.0 features/clipboard/ClipboardPanel.qml
 ClipboardPasteToast 1.0 features/clipboard/ClipboardPasteToast.qml
 SnippetPanel 1.0 features/snippets/SnippetPanel.qml

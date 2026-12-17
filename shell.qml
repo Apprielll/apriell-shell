@@ -7,6 +7,7 @@ ShellRoot {
     Component.onCompleted: {
         Apriell.EmojiData.start();
         Apriell.ClipboardHistory.start();
+        Apriell.LockScreen.state;
     }
 
     WallpaperBackground {

@@ -1688,7 +1688,7 @@ PanelWindow {
             visible: bar.powerAction === ""
 
             Repeater {
-                model: [["Restart", "restart", "refresh"], ["Log out", "logout", "logout"], ["Shut down", "shutdown", "power"]]
+                model: [["Lock", "lock", "lock"], ["Restart", "restart", "refresh"], ["Log out", "logout", "logout"], ["Shut down", "shutdown", "power"]]
 
                 delegate: Rectangle {
                     required property var modelData
@@ -1720,7 +1720,14 @@ PanelWindow {
                     }
 
                     TapHandler {
-                        onTapped: bar.powerAction = modelData[1]
+                        onTapped: {
+                            if (modelData[1] === "lock") {
+                                Apriell.PanelController.closeNow();
+                                Apriell.LockScreen.start();
+                            } else {
+                                bar.powerAction = modelData[1];
+                            }
+                        }
                     }
 
                 }
