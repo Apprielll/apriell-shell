@@ -54,6 +54,13 @@ install = "copy-file"
 activate = "systemctl --user enable --now apriell-idle.service"
 notes = "Binds to the Hyprland Wayland session target and launches the Apriell hypridle config."
 
+[zsh_long_command]
+source = "zsh/long-command.zsh"
+target = "${XDG_CONFIG_HOME}/quickshell/apriell/integrations/zsh/long-command.zsh"
+install = "copy-file"
+dependencies = ["zsh", "notify-send", "python3", "Apriell notification service"]
+notes = "Source from interactive Zsh after add-zsh-hook is loaded. APRIELL_LONG_COMMAND_SECONDS sets the notification threshold."
+
 [tmux]
 source = "tmux/tmux.conf"
 target = "${XDG_CONFIG_HOME}/tmux/tmux.conf"
