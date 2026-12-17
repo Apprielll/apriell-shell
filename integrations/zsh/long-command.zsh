@@ -60,3 +60,5 @@ add-zsh-hook preexec _apriell_long_command_preexec
 add-zsh-hook precmd _apriell_long_command_precmd
 preexec_functions=(_apriell_long_command_preexec ${preexec_functions:#_apriell_long_command_preexec})
 precmd_functions=(_apriell_long_command_precmd ${precmd_functions:#_apriell_long_command_precmd})
+
+source "${${(%):-%x}:A:h}/generate-command.zsh"

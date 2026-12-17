@@ -28,9 +28,6 @@ hl.on("hyprland.start", function()
 	-- Start wallpaper and shell
 	hl.exec_cmd("qs --no-duplicate -c apriell -d")
 
-	-- Ollama runner
-	hl.exec_cmd("ollama serve")
-
 	-- Input remapper
 	hl.exec_cmd("kanata --cfg /home/wreana/.config/kanata/config.kbd")
 end)

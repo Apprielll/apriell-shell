@@ -61,6 +61,13 @@ install = "copy-file"
 dependencies = ["zsh", "notify-send", "python3", "Apriell notification service"]
 notes = "Source from the interactive Zsh setup after add-zsh-hook is loaded. APRIELL_LONG_COMMAND_SECONDS controls the command threshold. Phone push uses a private ~/.config/apriell/phone-push.json file and Apriell's phone idle IPC state; APRIELL_PHONE_IDLE_SECONDS sets the phone idle threshold in the Quickshell process."
 
+[zsh_generate_command]
+source = "zsh/generate-command.zsh"
+target = "${XDG_CONFIG_HOME}/quickshell/apriell/integrations/zsh/generate-command.zsh"
+install = "copy-file"
+dependencies = ["zsh", "python3", "codex CLI with ChatGPT login"]
+notes = "Loaded by long-command.zsh in interactive Zsh. Enter ?? request, then press Enter once to generate an editable command through codex exec. Set APRIELL_COMMAND_MODEL to override the Codex model. The request is sent to Codex; no environment values or project files are included."
+
 [tmux]
 source = "tmux/tmux.conf"
 target = "${XDG_CONFIG_HOME}/tmux/tmux.conf"
