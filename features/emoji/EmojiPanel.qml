@@ -12,12 +12,13 @@ PanelWindow {
     property int categoryIndex: 0
     property int selectedIndex: -1
     property var visibleEntries: []
-    property bool entering: false
+    property bool panelShown: false
+    property bool closing: false
     readonly property var categoryGlyphs: ["🕘", "😀", "👍", "🍁", "🍜", "🎮", "🚀", "💻", "✨"]
 
     screen: modelData
     anchors { top: true; left: true; bottom: true }
-    implicitWidth: opened ? screen.width : 1
+    implicitWidth: opened || closing ? screen.width : 1
     margins.top: Apriell.Theme.retroBarHeight
     exclusionMode: ExclusionMode.Ignore
     exclusiveZone: 0
@@ -73,12 +74,17 @@ PanelWindow {
 
     onOpenedChanged: {
         if (opened) {
-            entering = true;
+            closeTimer.stop();
+            closing = false;
             categoryIndex = 0;
             searchField.text = "";
             rebuild(true);
-            entryTimer.restart();
+            panelShown = true;
             Qt.callLater(() => searchField.forceActiveFocus());
+        } else {
+            closing = true;
+            panelShown = false;
+            closeTimer.restart();
         }
     }
 
@@ -91,9 +97,9 @@ PanelWindow {
     }
 
     Timer {
-        id: entryTimer
-        interval: 180
-        onTriggered: panelWindow.entering = false
+        id: closeTimer
+        interval: 220
+        onTriggered: panelWindow.closing = false
     }
 
     Item {
@@ -107,13 +113,13 @@ PanelWindow {
 
     Rectangle {
         x: frame.x + 3
-        y: frame.y + 3 + (panelWindow.entering ? 6 : 0)
+        y: frame.y + 3
         width: frame.width
         height: frame.height
         color: Apriell.Theme.retroHighlight
-        visible: panelWindow.opened
-        opacity: panelWindow.entering ? 0 : 1
-        Behavior on opacity { NumberAnimation { duration: 180 } }
+        visible: panelWindow.opened || panelWindow.closing
+        opacity: panelWindow.panelShown ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
     }
 
     Rectangle {
@@ -121,14 +127,14 @@ PanelWindow {
         width: Math.min(500, panelWindow.screen.width * 0.94)
         height: 436
         x: (panelWindow.width - width) / 2
-        y: (panelWindow.height - height) / 2 + (panelWindow.entering ? 6 : 0)
+        y: (panelWindow.height - height) / 2 + (panelWindow.panelShown ? 0 : 6)
         color: Qt.rgba(46 / 255, 45 / 255, 42 / 255, 0.94)
         border.width: 2
         border.color: Apriell.Theme.retroHighlight
-        visible: panelWindow.opened
-        opacity: panelWindow.entering ? 0 : 1
-        Behavior on y { NumberAnimation { duration: 180 } }
-        Behavior on opacity { NumberAnimation { duration: 180 } }
+        visible: panelWindow.opened || panelWindow.closing
+        opacity: panelWindow.panelShown ? 1 : 0
+        Behavior on y { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
         Column {
             x: 2

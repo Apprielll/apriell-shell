@@ -15,12 +15,13 @@ PanelWindow {
     property int selectedIndex: 0
     property int selectedId: -1
     property string feedback: ""
-    property bool entering: false
+    property bool panelShown: false
+    property bool closing: false
     property double clockNow: Date.now()
 
     screen: modelData
     anchors { top: true; left: true; bottom: true }
-    implicitWidth: opened ? screen.width : 1
+    implicitWidth: opened || closing ? screen.width : 1
     margins.top: Apriell.Theme.retroBarHeight
     exclusionMode: ExclusionMode.Ignore
     exclusiveZone: 0
@@ -153,14 +154,18 @@ PanelWindow {
 
     onOpenedChanged: {
         if (opened) {
-            entering = true;
+            closeTimer.stop();
+            closing = false;
             searchField.text = "";
             selectedIndex = 0;
             selectedId = -1;
             rebuild(true);
-            entryTimer.restart();
+            panelShown = true;
             Qt.callLater(() => searchField.forceActiveFocus());
         } else {
+            closing = true;
+            panelShown = false;
+            closeTimer.restart();
             Apriell.ClipboardHistory.clearPreview();
         }
     }
@@ -192,9 +197,9 @@ PanelWindow {
     }
 
     Timer {
-        id: entryTimer
-        interval: 180
-        onTriggered: panelWindow.entering = false
+        id: closeTimer
+        interval: 220
+        onTriggered: panelWindow.closing = false
     }
 
     Timer {
@@ -221,13 +226,13 @@ PanelWindow {
 
     Rectangle {
         x: frame.x + 3
-        y: frame.y + 3 + (panelWindow.entering ? 6 : 0)
+        y: frame.y + 3
         width: frame.width
         height: frame.height
         color: Apriell.Theme.retroHighlight
-        visible: panelWindow.opened
-        opacity: panelWindow.entering ? 0 : 1
-        Behavior on opacity { NumberAnimation { duration: 180 } }
+        visible: panelWindow.opened || panelWindow.closing
+        opacity: panelWindow.panelShown ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
     }
 
     Rectangle {
@@ -235,14 +240,14 @@ PanelWindow {
         width: Math.min(780, panelWindow.screen.width * 0.94)
         height: Math.min(460, panelWindow.screen.height * 0.76)
         x: (panelWindow.width - width) / 2
-        y: (panelWindow.height - height) / 2 + (panelWindow.entering ? 6 : 0)
+        y: (panelWindow.height - height) / 2 + (panelWindow.panelShown ? 0 : 6)
         color: Qt.rgba(46 / 255, 45 / 255, 42 / 255, 0.94)
         border.width: 2
         border.color: Apriell.Theme.retroHighlight
-        visible: panelWindow.opened
-        opacity: panelWindow.entering ? 0 : 1
-        Behavior on y { NumberAnimation { duration: 180 } }
-        Behavior on opacity { NumberAnimation { duration: 180 } }
+        visible: panelWindow.opened || panelWindow.closing
+        opacity: panelWindow.panelShown ? 1 : 0
+        Behavior on y { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
         Column {
             x: 2
