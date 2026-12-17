@@ -31,6 +31,13 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
+    Shortcut {
+        sequence: "Escape"
+        context: Qt.WindowShortcut
+        enabled: panelWindow.opened
+        onActivated: Apriell.ClipboardHistory.close()
+    }
+
     function fuzzy(query, source) {
         let position = 0;
         const needle = query.toLowerCase();

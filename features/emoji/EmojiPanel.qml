@@ -28,6 +28,13 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
+    Shortcut {
+        sequence: "Escape"
+        context: Qt.WindowShortcut
+        enabled: panelWindow.opened
+        onActivated: Apriell.EmojiData.close()
+    }
+
     function selectedEntry() {
         return selectedIndex >= 0 && selectedIndex < visibleEntries.length ? visibleEntries[selectedIndex] : null;
     }

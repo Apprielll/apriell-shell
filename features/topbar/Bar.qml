@@ -2329,6 +2329,7 @@ PanelWindow {
     Shortcut {
         sequence: "Escape"
         context: Qt.ApplicationShortcut
+        enabled: ["win", "cal", "bt", "net", "bat", "pwr"].some(name => Apriell.PanelController.current === bar.scope + name)
         onActivated: Apriell.PanelController.closeNow()
     }
 
