@@ -8,6 +8,7 @@ ShellRoot {
         Apriell.EmojiData.start();
         Apriell.ClipboardHistory.start();
         Apriell.LockScreen.state;
+        Apriell.Idle.away;
     }
 
     WallpaperBackground {

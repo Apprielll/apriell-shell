@@ -50,7 +50,7 @@ return {
 	volumeStep = 10,
 	cursorTheme = "sweet-cursors",
 	cursorSize = 24,
-	sleepGestureCmd = "systemctl suspend-then-hibernate",
+	sleepGestureCmd = "/usr/bin/python3 /home/wreana/.config/quickshell/apriell/helpers/Idle.py suspend",
 
 	------------------
 	---- KEYBINDS ----

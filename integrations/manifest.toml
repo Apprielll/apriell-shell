@@ -40,6 +40,20 @@ target = "${XDG_CONFIG_HOME}/hypr/"
 install = "manual-merge"
 notes = "Snapshot of the active local modular Lua config. Review machine-specific paths and dependencies before restoring; merge with a backup instead of blindly replacing an existing Hyprland config."
 
+[hypridle]
+source = "hyprland/hypridle.conf"
+target = "${XDG_CONFIG_HOME}/hypr/hypridle.conf"
+install = "copy-file"
+dependencies = ["hypridle", "brightnessctl", "quickshell", "Hyprland"]
+notes = "Five-minute dim, ten-minute lock, eleven-minute DPMS off, and lock-before-sleep. Commands refer to Apriell's Idle.py helper."
+
+[apriell_idle_service]
+source = "systemd/user/apriell-idle.service"
+target = "${XDG_CONFIG_HOME}/systemd/user/apriell-idle.service"
+install = "copy-file"
+activate = "systemctl --user enable --now apriell-idle.service"
+notes = "Binds to the Hyprland Wayland session target and launches the Apriell hypridle config."
+
 [tmux]
 source = "tmux/tmux.conf"
 target = "${XDG_CONFIG_HOME}/tmux/tmux.conf"

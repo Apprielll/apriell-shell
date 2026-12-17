@@ -1,0 +1,14 @@
+[Unit]
+Description=Apriell idle and lock chain
+After=wayland-wm@hyprland.desktop.service
+BindsTo=wayland-wm@hyprland.desktop.service
+PartOf=wayland-session@hyprland.desktop.target
+
+[Service]
+ExecStart=/usr/bin/hypridle --config /home/wreana/.config/quickshell/apriell/integrations/hyprland/hypridle.conf
+ExecStopPost=/usr/bin/python3 /home/wreana/.config/quickshell/apriell/helpers/Idle.py restore
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=wayland-session@hyprland.desktop.target

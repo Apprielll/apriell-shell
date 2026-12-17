@@ -9,6 +9,7 @@ singleton Brightness 1.0 core/Brightness.qml
 singleton Screenshot 1.0 core/Screenshot.qml
 singleton Wallpaper 1.0 core/Wallpaper.qml
 singleton LockScreen 1.0 core/LockScreen.qml
+singleton Idle 1.0 core/Idle.qml
 singleton ClipboardHistory 1.0 core/ClipboardHistory.qml
 singleton Snippets 1.0 core/Snippets.qml
 singleton Passwords 1.0 core/Passwords.qml
