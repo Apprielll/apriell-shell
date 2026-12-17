@@ -38,6 +38,14 @@ Scope {
         modelData: root.modelData
     }
 
+    Apriell.SnippetPanel {
+        modelData: root.modelData
+    }
+
+    Apriell.SnippetToast {
+        modelData: root.modelData
+    }
+
     Apriell.EmojiPanel {
         modelData: root.modelData
     }

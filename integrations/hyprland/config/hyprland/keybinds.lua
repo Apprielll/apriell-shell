@@ -176,6 +176,7 @@ hl.bind(
 hl.bind("SUPER + V", hl.dsp.exec_cmd("pkill fuzzel || caelestia clipboard"))
 hl.bind("SUPER + ALT + V", hl.dsp.exec_cmd("pkill fuzzel || caelestia clipboard -d"))
 hl.bind("SUPER + Period", hl.dsp.exec_cmd("pkill fuzzel || caelestia emoji -p"))
+hl.bind("SUPER + CTRL + S", hl.dsp.exec_cmd("qs ipc -c apriell call snippets toggle"))
 hl.bind(
 	"CTRL + SHIFT + ALT + V",
 	hl.dsp.exec_cmd("sleep 0.5s && ydotool type -d 1 '$(cliphist list | head -1 | cliphist decode)"),
