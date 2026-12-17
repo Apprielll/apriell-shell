@@ -4,8 +4,8 @@ hl.config({
 	input = {
 		kb_layout = "us",
 		numlock_by_default = false,
-		repeat_delay = 250,
-		repeat_rate = 35,
+		repeat_delay = 180,
+		repeat_rate = 50,
 		focus_on_close = 1,
 		-- sensitivity = 0.2,
 		accel_profile = flat,
