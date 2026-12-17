@@ -147,9 +147,8 @@ PanelWindow {
         Apriell.Launcher.registerScreen(screenName);
     }
 
-    Rectangle {
+    Item {
         anchors.fill: parent
-        color: Qt.rgba(0, 0, 0, 0.42)
         visible: drawer.opened
 
         TapHandler { onTapped: drawer.close() }

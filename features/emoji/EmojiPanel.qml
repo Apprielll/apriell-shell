@@ -96,9 +96,8 @@ PanelWindow {
         onTriggered: panelWindow.entering = false
     }
 
-    Rectangle {
+    Item {
         anchors.fill: parent
-        color: Qt.rgba(0, 0, 0, 0.42)
         visible: panelWindow.opened
         MouseArea {
             anchors.fill: parent
