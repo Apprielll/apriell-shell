@@ -431,8 +431,9 @@ PanelWindow {
             id: windowPill
 
             implicitWidth: Math.min(316, windowText.implicitWidth + 16)
+            panel: bar.focused ? bar.scope + "win" : ""
             color: Apriell.PanelController.current === bar.scope + "win" || titleHover.hovered ? Apriell.Theme.retroHighlight : "transparent"
-            onClicked: Apriell.PanelController.current === bar.scope + "win" ? Apriell.PanelController.closeNow() : bar.openWindowMenu()
+            onHoveredChanged: if (hovered) bar.openWindowMenu()
 
             Text {
                 id: windowText
@@ -458,15 +459,12 @@ PanelWindow {
 
         anchors.centerIn: parent
         panel: bar.scope + "cal"
-        onClicked: {
-            if (Apriell.PanelController.current === bar.scope + "cal") {
-                Apriell.PanelController.closeNow();
-            } else {
+        onHoveredChanged: {
+            if (hovered) {
                 const d = new Date();
                 bar.year = d.getFullYear();
                 bar.month = d.getMonth();
                 bar.selectedDay = bar.dateKey(d);
-                Apriell.PanelController.open(bar.scope + "cal");
             }
         }
 
@@ -558,11 +556,6 @@ PanelWindow {
 
             panel: bar.scope + "bt"
             isOff: !bar.adapter || !bar.adapter.enabled
-            onClicked: {
-                if (bar.adapter)
-                    bar.adapter.enabled = !bar.adapter.enabled;
-
-            }
 
             Row {
                 spacing: 2
@@ -620,7 +613,6 @@ PanelWindow {
 
             panel: bar.scope + "net"
             isOff: !Networking.wifiEnabled
-            onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
 
             Icon {
                 name: "wifi"
@@ -641,7 +633,6 @@ PanelWindow {
 
             panel: bar.scope + "bat"
             visible: bar.battery && bar.battery.isLaptopBattery
-            onClicked: Apriell.PanelController.open(bar.scope + "bat")
             onHoveredChanged: batteryIcon.requestPaint()
 
             Canvas {
@@ -704,8 +695,6 @@ PanelWindow {
             id: powerPill
 
             panel: bar.scope + "pwr"
-            onClicked: {
-            }
 
             Icon {
                 name: "power"
@@ -1689,7 +1678,7 @@ PanelWindow {
         instance: bar.scope
         panelWidth: 210
         onShownChanged: {
-            if (!shown)
+            if (shown)
                 bar.powerAction = "";
 
         }
@@ -2324,12 +2313,6 @@ PanelWindow {
 
     Connections {
         function onCurrentChanged() {
-            if (Apriell.PanelController.current !== bar.scope + "win")
-                bar.confirmKill = false;
-
-            if (Apriell.PanelController.current !== bar.scope + "pwr")
-                bar.powerAction = "";
-
             if (Apriell.PanelController.current !== bar.scope + "bt" && bar.adapter) {
                 bar.adapter.discovering = false;
                 scanBtStop.stop();

@@ -37,7 +37,7 @@ PopupWindow {
 
     Rectangle {
         x: Apriell.Theme.retroShadowOffset
-        y: Apriell.Theme.retroShadowOffset
+        y: frame.y + Apriell.Theme.retroShadowOffset
         width: frame.width
         height: frame.height
         color: Apriell.Theme.retroShadow
@@ -49,6 +49,7 @@ PopupWindow {
 
         width: win.panelWidth
         height: parent.height - Apriell.Theme.retroShadowOffset
+        y: win.shown ? 0 : -6
         color: Apriell.Theme.retroPanel
         border.width: Apriell.Theme.retroPanelOutline
         border.color: Apriell.Theme.retroHighlight
@@ -68,9 +69,17 @@ PopupWindow {
 
         Behavior on opacity {
             NumberAnimation {
-                duration: Apriell.Theme.retroPanelDuration
+                duration: 200
+                easing.type: Easing.OutCubic
             }
 
+        }
+
+        Behavior on y {
+            NumberAnimation {
+                duration: 200
+                easing.type: Easing.OutCubic
+            }
         }
 
     }
