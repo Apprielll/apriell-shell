@@ -11,6 +11,22 @@ from pathlib import Path
 
 MAX_CONTENT = 128 * 1024
 MAX_REQUEST = 512 * 1024
+TERMINAL_CLASSES = {
+    "foot",
+    "kitty",
+    "alacritty",
+    "org.wezfurlong.wezterm",
+    "wezterm",
+    "com.mitchellh.ghostty",
+    "ghostty",
+    "org.gnome.terminal",
+    "gnome-terminal-server",
+    "konsole",
+    "org.kde.konsole",
+    "xfce4-terminal",
+    "tilix",
+    "terminator",
+}
 
 
 def data_directory():
@@ -97,6 +113,20 @@ def window_exists(address):
     return any(client.get("address") == address for client in json.loads(result.stdout))
 
 
+def window_class(address):
+    result = subprocess.run(["hyprctl", "clients", "-j"], capture_output=True, timeout=2, check=True)
+    return next((client.get("class", "") for client in json.loads(result.stdout) if client.get("address") == address), None)
+
+
+def paste_keys(window_name):
+    keys = ["ydotool", "key", "-d", "10", "29:1"]
+    if (window_name or "").lower() in TERMINAL_CLASSES:
+        keys += ["42:1", "47:1", "47:0", "42:0"]
+    else:
+        keys += ["47:1", "47:0"]
+    return keys + ["29:0"]
+
+
 def target():
     address = active_window()
     if not address:
@@ -106,7 +136,10 @@ def target():
 
 
 def paste(identifier, address):
-    if not re.fullmatch(r"0x[0-9a-fA-F]+", address) or not window_exists(address):
+    if not re.fullmatch(r"0x[0-9a-fA-F]+", address):
+        return 1
+    target_class = window_class(address)
+    if target_class is None:
         return 1
     with database() as connection:
         row = connection.execute("SELECT content FROM snippets WHERE id = ?", (identifier,)).fetchone()
@@ -143,7 +176,7 @@ def paste(identifier, address):
             return 1
         if active_window() != address:
             return 1
-        sent = subprocess.run(["ydotool", "key", "-d", "10", "29:1", "47:1", "47:0", "29:0"], capture_output=True, timeout=3)
+        sent = subprocess.run(paste_keys(target_class), capture_output=True, timeout=3)
         if sent.returncode != 0:
             return 1
         success = True
