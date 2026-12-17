@@ -98,6 +98,8 @@ def capture(kind):
             body.decode("utf-8")
         except UnicodeDecodeError:
             return 0
+        if re.search(rb"\b[0-9]{5,12}:[A-Za-z0-9_-]{30,}\b", body):
+            return 0
         mime = "text/plain;charset=utf-8"
     else:
         mime = image_mime(body)
