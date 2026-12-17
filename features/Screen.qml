@@ -54,6 +54,10 @@ Scope {
         modelData: root.modelData
     }
 
+    Apriell.TranslatePanel {
+        modelData: root.modelData
+    }
+
     Apriell.EmojiPanel {
         modelData: root.modelData
     }

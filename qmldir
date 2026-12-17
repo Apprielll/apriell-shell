@@ -13,6 +13,7 @@ singleton Idle 1.0 core/Idle.qml
 singleton ClipboardHistory 1.0 core/ClipboardHistory.qml
 singleton Snippets 1.0 core/Snippets.qml
 singleton Passwords 1.0 core/Passwords.qml
+singleton Translate 1.0 core/Translate.qml
 singleton EmojiData 1.0 core/EmojiData.qml
 RetroToast 1.0 components/RetroToast.qml
 Bar 1.0 features/topbar/Bar.qml
@@ -31,5 +32,6 @@ SnippetPanel 1.0 features/snippets/SnippetPanel.qml
 SnippetToast 1.0 features/snippets/SnippetToast.qml
 PasswordPanel 1.0 features/passwords/PasswordPanel.qml
 PasswordToast 1.0 features/passwords/PasswordToast.qml
+TranslatePanel 1.0 features/translate/TranslatePanel.qml
 EmojiPanel 1.0 features/emoji/EmojiPanel.qml
 EmojiCopyToast 1.0 features/emoji/EmojiCopyToast.qml
