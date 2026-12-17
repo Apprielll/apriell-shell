@@ -59,7 +59,7 @@ source = "zsh/long-command.zsh"
 target = "${XDG_CONFIG_HOME}/quickshell/apriell/integrations/zsh/long-command.zsh"
 install = "copy-file"
 dependencies = ["zsh", "notify-send", "python3", "Apriell notification service"]
-notes = "Source from interactive Zsh after add-zsh-hook is loaded. APRIELL_LONG_COMMAND_SECONDS sets the notification threshold."
+notes = "Source from the interactive Zsh setup after add-zsh-hook is loaded. APRIELL_LONG_COMMAND_SECONDS controls the command threshold. Phone push uses a private ~/.config/apriell/phone-push.json file and Apriell's phone idle IPC state; APRIELL_PHONE_IDLE_SECONDS sets the phone idle threshold in the Quickshell process."
 
 [tmux]
 source = "tmux/tmux.conf"

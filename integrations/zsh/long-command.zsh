@@ -52,6 +52,7 @@ Status: ${result_label}
 Exit Code: ${exit_code}"
 
   command notify-send --app-name=Apriell --urgency=normal 'Command Completed' "$body" >/dev/null 2>&1 &!
+  command python3 "$HOME/.config/quickshell/apriell/helpers/PhonePush.py" "$$:$started" "$_apriell_command_label" "$seconds" "$exit_code" >/dev/null 2>&1 &!
   return 0
 }
 
