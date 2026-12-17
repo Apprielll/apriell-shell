@@ -1,0 +1,1783 @@
+{
+  "source": "Unicode Character Database and curated kaomoji",
+  "items": [
+    {
+      "symbol": "←",
+      "name": "leftwards arrow",
+      "codepoint": "U+2190",
+      "aliases": [
+        "left",
+        "left arrow",
+        "arrow left"
+      ],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "→",
+      "name": "rightwards arrow",
+      "codepoint": "U+2192",
+      "aliases": [
+        "right",
+        "right arrow",
+        "arrow right"
+      ],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "↑",
+      "name": "upwards arrow",
+      "codepoint": "U+2191",
+      "aliases": [
+        "up",
+        "up arrow"
+      ],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "↓",
+      "name": "downwards arrow",
+      "codepoint": "U+2193",
+      "aliases": [
+        "down",
+        "down arrow"
+      ],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "↔",
+      "name": "left right arrow",
+      "codepoint": "U+2194",
+      "aliases": [
+        "left right arrow"
+      ],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "⇒",
+      "name": "rightwards double arrow",
+      "codepoint": "U+21D2",
+      "aliases": [],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "⇐",
+      "name": "leftwards double arrow",
+      "codepoint": "U+21D0",
+      "aliases": [],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "↗",
+      "name": "north east arrow",
+      "codepoint": "U+2197",
+      "aliases": [],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "↘",
+      "name": "south east arrow",
+      "codepoint": "U+2198",
+      "aliases": [],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "↙",
+      "name": "south west arrow",
+      "codepoint": "U+2199",
+      "aliases": [],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "↖",
+      "name": "north west arrow",
+      "codepoint": "U+2196",
+      "aliases": [],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "↕",
+      "name": "up down arrow",
+      "codepoint": "U+2195",
+      "aliases": [],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "⇔",
+      "name": "left right double arrow",
+      "codepoint": "U+21D4",
+      "aliases": [],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "⇑",
+      "name": "upwards double arrow",
+      "codepoint": "U+21D1",
+      "aliases": [],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "⇓",
+      "name": "downwards double arrow",
+      "codepoint": "U+21D3",
+      "aliases": [],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "↩",
+      "name": "leftwards arrow with hook",
+      "codepoint": "U+21A9",
+      "aliases": [],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "↪",
+      "name": "rightwards arrow with hook",
+      "codepoint": "U+21AA",
+      "aliases": [],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "↻",
+      "name": "clockwise open circle arrow",
+      "codepoint": "U+21BB",
+      "aliases": [],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "↺",
+      "name": "anticlockwise open circle arrow",
+      "codepoint": "U+21BA",
+      "aliases": [],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "➜",
+      "name": "heavy round-tipped rightwards arrow",
+      "codepoint": "U+279C",
+      "aliases": [],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "➤",
+      "name": "black rightwards arrowhead",
+      "codepoint": "U+27A4",
+      "aliases": [],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "⇢",
+      "name": "rightwards dashed arrow",
+      "codepoint": "U+21E2",
+      "aliases": [],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "⇠",
+      "name": "leftwards dashed arrow",
+      "codepoint": "U+21E0",
+      "aliases": [],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "⇧",
+      "name": "upwards white arrow",
+      "codepoint": "U+21E7",
+      "aliases": [],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "⇩",
+      "name": "downwards white arrow",
+      "codepoint": "U+21E9",
+      "aliases": [],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "⟵",
+      "name": "long leftwards arrow",
+      "codepoint": "U+27F5",
+      "aliases": [],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "⟶",
+      "name": "long rightwards arrow",
+      "codepoint": "U+27F6",
+      "aliases": [],
+      "category": "Arrows"
+    },
+    {
+      "symbol": "±",
+      "name": "plus-minus sign",
+      "codepoint": "U+00B1",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "×",
+      "name": "multiplication sign",
+      "codepoint": "U+00D7",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "÷",
+      "name": "division sign",
+      "codepoint": "U+00F7",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "≠",
+      "name": "not equal to",
+      "codepoint": "U+2260",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "≈",
+      "name": "almost equal to",
+      "codepoint": "U+2248",
+      "aliases": [
+        "approximately",
+        "about equal"
+      ],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "∞",
+      "name": "infinity",
+      "codepoint": "U+221E",
+      "aliases": [
+        "infinity",
+        "infinite"
+      ],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "√",
+      "name": "square root",
+      "codepoint": "U+221A",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "∑",
+      "name": "n-ary summation",
+      "codepoint": "U+2211",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "∫",
+      "name": "integral",
+      "codepoint": "U+222B",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "≤",
+      "name": "less-than or equal to",
+      "codepoint": "U+2264",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "≥",
+      "name": "greater-than or equal to",
+      "codepoint": "U+2265",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "∂",
+      "name": "partial differential",
+      "codepoint": "U+2202",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "∆",
+      "name": "increment",
+      "codepoint": "U+2206",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "∇",
+      "name": "nabla",
+      "codepoint": "U+2207",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "∈",
+      "name": "element of",
+      "codepoint": "U+2208",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "∉",
+      "name": "not an element of",
+      "codepoint": "U+2209",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "∩",
+      "name": "intersection",
+      "codepoint": "U+2229",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "∪",
+      "name": "union",
+      "codepoint": "U+222A",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "⊂",
+      "name": "subset of",
+      "codepoint": "U+2282",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "⊃",
+      "name": "superset of",
+      "codepoint": "U+2283",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "⊆",
+      "name": "subset of or equal to",
+      "codepoint": "U+2286",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "⊇",
+      "name": "superset of or equal to",
+      "codepoint": "U+2287",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "∀",
+      "name": "for all",
+      "codepoint": "U+2200",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "∃",
+      "name": "there exists",
+      "codepoint": "U+2203",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "∴",
+      "name": "therefore",
+      "codepoint": "U+2234",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "∵",
+      "name": "because",
+      "codepoint": "U+2235",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "∝",
+      "name": "proportional to",
+      "codepoint": "U+221D",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "∠",
+      "name": "angle",
+      "codepoint": "U+2220",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "⊥",
+      "name": "up tack",
+      "codepoint": "U+22A5",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "°",
+      "name": "degree sign",
+      "codepoint": "U+00B0",
+      "aliases": [
+        "degree",
+        "degrees"
+      ],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "‰",
+      "name": "per mille sign",
+      "codepoint": "U+2030",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "π",
+      "name": "greek small letter pi",
+      "codepoint": "U+03C0",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "µ",
+      "name": "micro sign",
+      "codepoint": "U+00B5",
+      "aliases": [],
+      "category": "Mathematics"
+    },
+    {
+      "symbol": "$",
+      "name": "dollar sign",
+      "codepoint": "U+0024",
+      "aliases": [],
+      "category": "Currency"
+    },
+    {
+      "symbol": "€",
+      "name": "euro sign",
+      "codepoint": "U+20AC",
+      "aliases": [
+        "euro"
+      ],
+      "category": "Currency"
+    },
+    {
+      "symbol": "£",
+      "name": "pound sign",
+      "codepoint": "U+00A3",
+      "aliases": [],
+      "category": "Currency"
+    },
+    {
+      "symbol": "¥",
+      "name": "yen sign",
+      "codepoint": "U+00A5",
+      "aliases": [],
+      "category": "Currency"
+    },
+    {
+      "symbol": "₩",
+      "name": "won sign",
+      "codepoint": "U+20A9",
+      "aliases": [],
+      "category": "Currency"
+    },
+    {
+      "symbol": "₹",
+      "name": "indian rupee sign",
+      "codepoint": "U+20B9",
+      "aliases": [],
+      "category": "Currency"
+    },
+    {
+      "symbol": "₽",
+      "name": "ruble sign",
+      "codepoint": "U+20BD",
+      "aliases": [],
+      "category": "Currency"
+    },
+    {
+      "symbol": "₿",
+      "name": "bitcoin sign",
+      "codepoint": "U+20BF",
+      "aliases": [
+        "bitcoin"
+      ],
+      "category": "Currency"
+    },
+    {
+      "symbol": "¢",
+      "name": "cent sign",
+      "codepoint": "U+00A2",
+      "aliases": [],
+      "category": "Currency"
+    },
+    {
+      "symbol": "₴",
+      "name": "hryvnia sign",
+      "codepoint": "U+20B4",
+      "aliases": [],
+      "category": "Currency"
+    },
+    {
+      "symbol": "₦",
+      "name": "naira sign",
+      "codepoint": "U+20A6",
+      "aliases": [],
+      "category": "Currency"
+    },
+    {
+      "symbol": "₱",
+      "name": "peso sign",
+      "codepoint": "U+20B1",
+      "aliases": [],
+      "category": "Currency"
+    },
+    {
+      "symbol": "₪",
+      "name": "new sheqel sign",
+      "codepoint": "U+20AA",
+      "aliases": [],
+      "category": "Currency"
+    },
+    {
+      "symbol": "₫",
+      "name": "dong sign",
+      "codepoint": "U+20AB",
+      "aliases": [],
+      "category": "Currency"
+    },
+    {
+      "symbol": "₲",
+      "name": "guarani sign",
+      "codepoint": "U+20B2",
+      "aliases": [],
+      "category": "Currency"
+    },
+    {
+      "symbol": "₭",
+      "name": "kip sign",
+      "codepoint": "U+20AD",
+      "aliases": [],
+      "category": "Currency"
+    },
+    {
+      "symbol": "₮",
+      "name": "tugrik sign",
+      "codepoint": "U+20AE",
+      "aliases": [],
+      "category": "Currency"
+    },
+    {
+      "symbol": "₡",
+      "name": "colon sign",
+      "codepoint": "U+20A1",
+      "aliases": [],
+      "category": "Currency"
+    },
+    {
+      "symbol": "₵",
+      "name": "cedi sign",
+      "codepoint": "U+20B5",
+      "aliases": [],
+      "category": "Currency"
+    },
+    {
+      "symbol": "₺",
+      "name": "turkish lira sign",
+      "codepoint": "U+20BA",
+      "aliases": [],
+      "category": "Currency"
+    },
+    {
+      "symbol": "₸",
+      "name": "tenge sign",
+      "codepoint": "U+20B8",
+      "aliases": [],
+      "category": "Currency"
+    },
+    {
+      "symbol": "₼",
+      "name": "manat sign",
+      "codepoint": "U+20BC",
+      "aliases": [],
+      "category": "Currency"
+    },
+    {
+      "symbol": "─",
+      "name": "box drawings light horizontal",
+      "codepoint": "U+2500",
+      "aliases": [
+        "horizontal line",
+        "box drawing"
+      ],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "│",
+      "name": "box drawings light vertical",
+      "codepoint": "U+2502",
+      "aliases": [
+        "vertical line",
+        "box drawing"
+      ],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "┌",
+      "name": "box drawings light down and right",
+      "codepoint": "U+250C",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "┐",
+      "name": "box drawings light down and left",
+      "codepoint": "U+2510",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "└",
+      "name": "box drawings light up and right",
+      "codepoint": "U+2514",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "┘",
+      "name": "box drawings light up and left",
+      "codepoint": "U+2518",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "├",
+      "name": "box drawings light vertical and right",
+      "codepoint": "U+251C",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "┤",
+      "name": "box drawings light vertical and left",
+      "codepoint": "U+2524",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "┬",
+      "name": "box drawings light down and horizontal",
+      "codepoint": "U+252C",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "┴",
+      "name": "box drawings light up and horizontal",
+      "codepoint": "U+2534",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "┼",
+      "name": "box drawings light vertical and horizontal",
+      "codepoint": "U+253C",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "━",
+      "name": "box drawings heavy horizontal",
+      "codepoint": "U+2501",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "┃",
+      "name": "box drawings heavy vertical",
+      "codepoint": "U+2503",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "┏",
+      "name": "box drawings heavy down and right",
+      "codepoint": "U+250F",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "┓",
+      "name": "box drawings heavy down and left",
+      "codepoint": "U+2513",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "┗",
+      "name": "box drawings heavy up and right",
+      "codepoint": "U+2517",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "┛",
+      "name": "box drawings heavy up and left",
+      "codepoint": "U+251B",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "┣",
+      "name": "box drawings heavy vertical and right",
+      "codepoint": "U+2523",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "┫",
+      "name": "box drawings heavy vertical and left",
+      "codepoint": "U+252B",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "┳",
+      "name": "box drawings heavy down and horizontal",
+      "codepoint": "U+2533",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "┻",
+      "name": "box drawings heavy up and horizontal",
+      "codepoint": "U+253B",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "╋",
+      "name": "box drawings heavy vertical and horizontal",
+      "codepoint": "U+254B",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "═",
+      "name": "box drawings double horizontal",
+      "codepoint": "U+2550",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "║",
+      "name": "box drawings double vertical",
+      "codepoint": "U+2551",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "╔",
+      "name": "box drawings double down and right",
+      "codepoint": "U+2554",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "╗",
+      "name": "box drawings double down and left",
+      "codepoint": "U+2557",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "╚",
+      "name": "box drawings double up and right",
+      "codepoint": "U+255A",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "╝",
+      "name": "box drawings double up and left",
+      "codepoint": "U+255D",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "╠",
+      "name": "box drawings double vertical and right",
+      "codepoint": "U+2560",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "╣",
+      "name": "box drawings double vertical and left",
+      "codepoint": "U+2563",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "╦",
+      "name": "box drawings double down and horizontal",
+      "codepoint": "U+2566",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "╩",
+      "name": "box drawings double up and horizontal",
+      "codepoint": "U+2569",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "╬",
+      "name": "box drawings double vertical and horizontal",
+      "codepoint": "U+256C",
+      "aliases": [],
+      "category": "Box Drawing"
+    },
+    {
+      "symbol": "■",
+      "name": "black square",
+      "codepoint": "U+25A0",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "□",
+      "name": "white square",
+      "codepoint": "U+25A1",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "●",
+      "name": "black circle",
+      "codepoint": "U+25CF",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "○",
+      "name": "white circle",
+      "codepoint": "U+25CB",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "◆",
+      "name": "black diamond",
+      "codepoint": "U+25C6",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "◇",
+      "name": "white diamond",
+      "codepoint": "U+25C7",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "▲",
+      "name": "black up-pointing triangle",
+      "codepoint": "U+25B2",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "▼",
+      "name": "black down-pointing triangle",
+      "codepoint": "U+25BC",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "△",
+      "name": "white up-pointing triangle",
+      "codepoint": "U+25B3",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "▽",
+      "name": "white down-pointing triangle",
+      "codepoint": "U+25BD",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "◀",
+      "name": "black left-pointing triangle",
+      "codepoint": "U+25C0",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "▶",
+      "name": "black right-pointing triangle",
+      "codepoint": "U+25B6",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "◁",
+      "name": "white left-pointing triangle",
+      "codepoint": "U+25C1",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "▷",
+      "name": "white right-pointing triangle",
+      "codepoint": "U+25B7",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "▪",
+      "name": "black small square",
+      "codepoint": "U+25AA",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "▫",
+      "name": "white small square",
+      "codepoint": "U+25AB",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "◼",
+      "name": "black medium square",
+      "codepoint": "U+25FC",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "◻",
+      "name": "white medium square",
+      "codepoint": "U+25FB",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "◉",
+      "name": "fisheye",
+      "codepoint": "U+25C9",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "◎",
+      "name": "bullseye",
+      "codepoint": "U+25CE",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "◌",
+      "name": "dotted circle",
+      "codepoint": "U+25CC",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "◐",
+      "name": "circle with left half black",
+      "codepoint": "U+25D0",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "◑",
+      "name": "circle with right half black",
+      "codepoint": "U+25D1",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "◒",
+      "name": "circle with lower half black",
+      "codepoint": "U+25D2",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "◓",
+      "name": "circle with upper half black",
+      "codepoint": "U+25D3",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "★",
+      "name": "black star",
+      "codepoint": "U+2605",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "☆",
+      "name": "white star",
+      "codepoint": "U+2606",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "✦",
+      "name": "black four pointed star",
+      "codepoint": "U+2726",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "✧",
+      "name": "white four pointed star",
+      "codepoint": "U+2727",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "⬟",
+      "name": "black pentagon",
+      "codepoint": "U+2B1F",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "⬡",
+      "name": "white hexagon",
+      "codepoint": "U+2B21",
+      "aliases": [],
+      "category": "Geometric"
+    },
+    {
+      "symbol": "©",
+      "name": "copyright sign",
+      "codepoint": "U+00A9",
+      "aliases": [
+        "copyright"
+      ],
+      "category": "Typography"
+    },
+    {
+      "symbol": "®",
+      "name": "registered sign",
+      "codepoint": "U+00AE",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "™",
+      "name": "trade mark sign",
+      "codepoint": "U+2122",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "§",
+      "name": "section sign",
+      "codepoint": "U+00A7",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "¶",
+      "name": "pilcrow sign",
+      "codepoint": "U+00B6",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "•",
+      "name": "bullet",
+      "codepoint": "U+2022",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "…",
+      "name": "horizontal ellipsis",
+      "codepoint": "U+2026",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "—",
+      "name": "em dash",
+      "codepoint": "U+2014",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "–",
+      "name": "en dash",
+      "codepoint": "U+2013",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "‐",
+      "name": "hyphen",
+      "codepoint": "U+2010",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "‑",
+      "name": "non-breaking hyphen",
+      "codepoint": "U+2011",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "‘",
+      "name": "left single quotation mark",
+      "codepoint": "U+2018",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "’",
+      "name": "right single quotation mark",
+      "codepoint": "U+2019",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "“",
+      "name": "left double quotation mark",
+      "codepoint": "U+201C",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "”",
+      "name": "right double quotation mark",
+      "codepoint": "U+201D",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "«",
+      "name": "left-pointing double angle quotation mark",
+      "codepoint": "U+00AB",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "»",
+      "name": "right-pointing double angle quotation mark",
+      "codepoint": "U+00BB",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "‹",
+      "name": "single left-pointing angle quotation mark",
+      "codepoint": "U+2039",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "›",
+      "name": "single right-pointing angle quotation mark",
+      "codepoint": "U+203A",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "‽",
+      "name": "interrobang",
+      "codepoint": "U+203D",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "†",
+      "name": "dagger",
+      "codepoint": "U+2020",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "‡",
+      "name": "double dagger",
+      "codepoint": "U+2021",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "⁂",
+      "name": "asterism",
+      "codepoint": "U+2042",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "※",
+      "name": "reference mark",
+      "codepoint": "U+203B",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "′",
+      "name": "prime",
+      "codepoint": "U+2032",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "″",
+      "name": "double prime",
+      "codepoint": "U+2033",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "‴",
+      "name": "triple prime",
+      "codepoint": "U+2034",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "№",
+      "name": "numero sign",
+      "codepoint": "U+2116",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "℠",
+      "name": "service mark",
+      "codepoint": "U+2120",
+      "aliases": [],
+      "category": "Typography"
+    },
+    {
+      "symbol": "⌘",
+      "name": "place of interest sign",
+      "codepoint": "U+2318",
+      "aliases": [
+        "command",
+        "cmd"
+      ],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⌥",
+      "name": "option key",
+      "codepoint": "U+2325",
+      "aliases": [
+        "option",
+        "alt"
+      ],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⌫",
+      "name": "erase to the left",
+      "codepoint": "U+232B",
+      "aliases": [
+        "backspace"
+      ],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⏎",
+      "name": "return symbol",
+      "codepoint": "U+23CE",
+      "aliases": [
+        "enter",
+        "return"
+      ],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⌨",
+      "name": "keyboard",
+      "codepoint": "U+2328",
+      "aliases": [
+        "keyboard"
+      ],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⌃",
+      "name": "up arrowhead",
+      "codepoint": "U+2303",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⇥",
+      "name": "rightwards arrow to bar",
+      "codepoint": "U+21E5",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⇤",
+      "name": "leftwards arrow to bar",
+      "codepoint": "U+21E4",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⇪",
+      "name": "upwards white arrow from bar",
+      "codepoint": "U+21EA",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⌦",
+      "name": "erase to the right",
+      "codepoint": "U+2326",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⌧",
+      "name": "x in a rectangle box",
+      "codepoint": "U+2327",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⎋",
+      "name": "broken circle with northwest arrow",
+      "codepoint": "U+238B",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⎇",
+      "name": "alternative key symbol",
+      "codepoint": "U+2387",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⏏",
+      "name": "eject symbol",
+      "codepoint": "U+23CF",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⏻",
+      "name": "power symbol",
+      "codepoint": "U+23FB",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⏼",
+      "name": "power on-off symbol",
+      "codepoint": "U+23FC",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⏽",
+      "name": "power on symbol",
+      "codepoint": "U+23FD",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⌂",
+      "name": "house",
+      "codepoint": "U+2302",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⌁",
+      "name": "electric arrow",
+      "codepoint": "U+2301",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⌐",
+      "name": "reversed not sign",
+      "codepoint": "U+2310",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⌑",
+      "name": "square lozenge",
+      "codepoint": "U+2311",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⌕",
+      "name": "telephone recorder",
+      "codepoint": "U+2315",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⌗",
+      "name": "viewdata square",
+      "codepoint": "U+2317",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⌙",
+      "name": "turned not sign",
+      "codepoint": "U+2319",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⌚",
+      "name": "watch",
+      "codepoint": "U+231A",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⌛",
+      "name": "hourglass",
+      "codepoint": "U+231B",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⌜",
+      "name": "top left corner",
+      "codepoint": "U+231C",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⌝",
+      "name": "top right corner",
+      "codepoint": "U+231D",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⌞",
+      "name": "bottom left corner",
+      "codepoint": "U+231E",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "⌟",
+      "name": "bottom right corner",
+      "codepoint": "U+231F",
+      "aliases": [],
+      "category": "Technical"
+    },
+    {
+      "symbol": "½",
+      "name": "vulgar fraction one half",
+      "codepoint": "U+00BD",
+      "aliases": [
+        "half",
+        "one half"
+      ],
+      "category": "Fractions"
+    },
+    {
+      "symbol": "¼",
+      "name": "vulgar fraction one quarter",
+      "codepoint": "U+00BC",
+      "aliases": [],
+      "category": "Fractions"
+    },
+    {
+      "symbol": "¾",
+      "name": "vulgar fraction three quarters",
+      "codepoint": "U+00BE",
+      "aliases": [],
+      "category": "Fractions"
+    },
+    {
+      "symbol": "⅓",
+      "name": "vulgar fraction one third",
+      "codepoint": "U+2153",
+      "aliases": [],
+      "category": "Fractions"
+    },
+    {
+      "symbol": "⅔",
+      "name": "vulgar fraction two thirds",
+      "codepoint": "U+2154",
+      "aliases": [],
+      "category": "Fractions"
+    },
+    {
+      "symbol": "⅛",
+      "name": "vulgar fraction one eighth",
+      "codepoint": "U+215B",
+      "aliases": [],
+      "category": "Fractions"
+    },
+    {
+      "symbol": "⅜",
+      "name": "vulgar fraction three eighths",
+      "codepoint": "U+215C",
+      "aliases": [],
+      "category": "Fractions"
+    },
+    {
+      "symbol": "⅝",
+      "name": "vulgar fraction five eighths",
+      "codepoint": "U+215D",
+      "aliases": [],
+      "category": "Fractions"
+    },
+    {
+      "symbol": "⅞",
+      "name": "vulgar fraction seven eighths",
+      "codepoint": "U+215E",
+      "aliases": [],
+      "category": "Fractions"
+    },
+    {
+      "symbol": "⅙",
+      "name": "vulgar fraction one sixth",
+      "codepoint": "U+2159",
+      "aliases": [],
+      "category": "Fractions"
+    },
+    {
+      "symbol": "⅚",
+      "name": "vulgar fraction five sixths",
+      "codepoint": "U+215A",
+      "aliases": [],
+      "category": "Fractions"
+    },
+    {
+      "symbol": "⅐",
+      "name": "vulgar fraction one seventh",
+      "codepoint": "U+2150",
+      "aliases": [],
+      "category": "Fractions"
+    },
+    {
+      "symbol": "⅑",
+      "name": "vulgar fraction one ninth",
+      "codepoint": "U+2151",
+      "aliases": [],
+      "category": "Fractions"
+    },
+    {
+      "symbol": "⅒",
+      "name": "vulgar fraction one tenth",
+      "codepoint": "U+2152",
+      "aliases": [],
+      "category": "Fractions"
+    },
+    {
+      "symbol": "⅕",
+      "name": "vulgar fraction one fifth",
+      "codepoint": "U+2155",
+      "aliases": [],
+      "category": "Fractions"
+    },
+    {
+      "symbol": "⅖",
+      "name": "vulgar fraction two fifths",
+      "codepoint": "U+2156",
+      "aliases": [],
+      "category": "Fractions"
+    },
+    {
+      "symbol": "⅗",
+      "name": "vulgar fraction three fifths",
+      "codepoint": "U+2157",
+      "aliases": [],
+      "category": "Fractions"
+    },
+    {
+      "symbol": "⅘",
+      "name": "vulgar fraction four fifths",
+      "codepoint": "U+2158",
+      "aliases": [],
+      "category": "Fractions"
+    },
+    {
+      "symbol": "⅟",
+      "name": "fraction numerator one",
+      "codepoint": "U+215F",
+      "aliases": [],
+      "category": "Fractions"
+    },
+    {
+      "symbol": "(・ω・)",
+      "name": "happy face",
+      "codepoint": "U+0028 U+30FB U+03C9 U+30FB U+0029",
+      "aliases": [
+        "cute",
+        "happy"
+      ],
+      "category": "Kaomoji"
+    },
+    {
+      "symbol": "(⌒‿⌒)",
+      "name": "smile",
+      "codepoint": "U+0028 U+2312 U+203F U+2312 U+0029",
+      "aliases": [
+        "happy"
+      ],
+      "category": "Kaomoji"
+    },
+    {
+      "symbol": "(╥﹏╥)",
+      "name": "crying face",
+      "codepoint": "U+0028 U+2565 U+FE4F U+2565 U+0029",
+      "aliases": [
+        "sad",
+        "cry"
+      ],
+      "category": "Kaomoji"
+    },
+    {
+      "symbol": "¯\\_(ツ)_/¯",
+      "name": "shrug",
+      "codepoint": "U+00AF U+005C U+005F U+0028 U+30C4 U+0029 U+005F U+002F U+00AF",
+      "aliases": [
+        "shrugging"
+      ],
+      "category": "Kaomoji"
+    },
+    {
+      "symbol": "(ง •̀_•́)ง",
+      "name": "fighting face",
+      "codepoint": "U+0028 U+0E07 U+0020 U+2022 U+0300 U+005F U+2022 U+0301 U+0029 U+0E07",
+      "aliases": [
+        "fight",
+        "determined"
+      ],
+      "category": "Kaomoji"
+    },
+    {
+      "symbol": "(づ｡◕‿‿◕｡)づ",
+      "name": "hug",
+      "codepoint": "U+0028 U+3065 U+FF61 U+25D5 U+203F U+203F U+25D5 U+FF61 U+0029 U+3065",
+      "aliases": [
+        "hugging"
+      ],
+      "category": "Kaomoji"
+    },
+    {
+      "symbol": "(｡♥‿♥｡)",
+      "name": "love face",
+      "codepoint": "U+0028 U+FF61 U+2665 U+203F U+2665 U+FF61 U+0029",
+      "aliases": [
+        "heart",
+        "love"
+      ],
+      "category": "Kaomoji"
+    },
+    {
+      "symbol": "(¬_¬)",
+      "name": "side eye",
+      "codepoint": "U+0028 U+00AC U+005F U+00AC U+0029",
+      "aliases": [
+        "skeptical"
+      ],
+      "category": "Kaomoji"
+    },
+    {
+      "symbol": "(☞ﾟヮﾟ)☞",
+      "name": "finger guns",
+      "codepoint": "U+0028 U+261E U+FF9F U+30EE U+FF9F U+0029 U+261E",
+      "aliases": [
+        "pointing"
+      ],
+      "category": "Kaomoji"
+    },
+    {
+      "symbol": "(╯°□°）╯︵ ┻━┻",
+      "name": "table flip",
+      "codepoint": "U+0028 U+256F U+00B0 U+25A1 U+00B0 U+FF09 U+256F U+FE35 U+0020 U+253B U+2501 U+253B",
+      "aliases": [
+        "angry"
+      ],
+      "category": "Kaomoji"
+    },
+    {
+      "symbol": "┬─┬ノ( º _ ºノ)",
+      "name": "table unflip",
+      "codepoint": "U+252C U+2500 U+252C U+30CE U+0028 U+0020 U+00BA U+0020 U+005F U+0020 U+00BA U+30CE U+0029",
+      "aliases": [
+        "calm"
+      ],
+      "category": "Kaomoji"
+    },
+    {
+      "symbol": "(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧",
+      "name": "sparkles",
+      "codepoint": "U+0028 U+FF89 U+25D5 U+30EE U+25D5 U+0029 U+FF89 U+002A U+003A U+FF65 U+FF9F U+2727",
+      "aliases": [
+        "excited"
+      ],
+      "category": "Kaomoji"
+    },
+    {
+      "symbol": "(｡◕‿◕｡)",
+      "name": "cheerful face",
+      "codepoint": "U+0028 U+FF61 U+25D5 U+203F U+25D5 U+FF61 U+0029",
+      "aliases": [
+        "smile"
+      ],
+      "category": "Kaomoji"
+    },
+    {
+      "symbol": "(⊙_⊙)",
+      "name": "surprised face",
+      "codepoint": "U+0028 U+2299 U+005F U+2299 U+0029",
+      "aliases": [
+        "shock"
+      ],
+      "category": "Kaomoji"
+    },
+    {
+      "symbol": "(ಥ_ಥ)",
+      "name": "teary face",
+      "codepoint": "U+0028 U+0CA5 U+005F U+0CA5 U+0029",
+      "aliases": [
+        "cry"
+      ],
+      "category": "Kaomoji"
+    },
+    {
+      "symbol": "(•_•)",
+      "name": "neutral face",
+      "codepoint": "U+0028 U+2022 U+005F U+2022 U+0029",
+      "aliases": [
+        "stare"
+      ],
+      "category": "Kaomoji"
+    },
+    {
+      "symbol": "(⌐■_■)",
+      "name": "cool face",
+      "codepoint": "U+0028 U+2310 U+25A0 U+005F U+25A0 U+0029",
+      "aliases": [
+        "sunglasses"
+      ],
+      "category": "Kaomoji"
+    }
+  ]
+}

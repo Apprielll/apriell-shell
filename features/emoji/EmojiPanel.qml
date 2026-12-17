@@ -10,11 +10,17 @@ PanelWindow {
     readonly property string screenName: modelData ? modelData.name : "screen"
     readonly property bool opened: Apriell.EmojiData.opened && Apriell.EmojiData.screenName === screenName
     property int categoryIndex: 0
+    property int symbolCategoryIndex: 1
+    property bool symbolsMode: false
     property int selectedIndex: -1
     property var visibleEntries: []
     property bool panelShown: false
     property bool closing: false
     readonly property var categoryGlyphs: ["🕘", "😀", "👍", "🍁", "🍜", "🎮", "🚀", "💻", "✨"]
+    readonly property var symbolCategoryGlyphs: ["◷", "→", "±", "€", "┼", "◆", "¶", "⌘", "½", "☺"]
+    readonly property var activeCategories: symbolsMode ? Apriell.Symbols.categories : Apriell.EmojiData.categories
+    readonly property int activeCategoryIndex: symbolsMode ? symbolCategoryIndex : categoryIndex
+    readonly property bool kaomojiPreview: symbolsMode && selectedEntry() && selectedEntry().category === "Kaomoji"
 
     screen: modelData
     anchors { top: true; left: true; bottom: true }
@@ -39,10 +45,14 @@ PanelWindow {
         return selectedIndex >= 0 && selectedIndex < visibleEntries.length ? visibleEntries[selectedIndex] : null;
     }
 
+    function entryValue(entry) {
+        return entry ? (symbolsMode ? entry.symbol || "" : entry.emoji || "") : "";
+    }
+
     function rebuild(reset) {
-        const previous = reset ? "" : (selectedEntry() ? selectedEntry().emoji : "");
-        visibleEntries = Apriell.EmojiData.search(searchField.text, Apriell.EmojiData.categories[categoryIndex]);
-        const retained = visibleEntries.findIndex(item => item.emoji === previous);
+        const previous = reset ? "" : entryValue(selectedEntry());
+        visibleEntries = symbolsMode ? Apriell.Symbols.search(searchField.text, Apriell.Symbols.categories[symbolCategoryIndex]) : Apriell.EmojiData.search(searchField.text, Apriell.EmojiData.categories[categoryIndex]);
+        const retained = visibleEntries.findIndex(item => entryValue(item) === previous);
         selectedIndex = visibleEntries.length ? (retained >= 0 ? retained : 0) : -1;
         if (reset)
             gridFlick.contentY = 0;
@@ -67,7 +77,17 @@ PanelWindow {
     }
 
     function setCategory(index) {
-        categoryIndex = (index + Apriell.EmojiData.categories.length) % Apriell.EmojiData.categories.length;
+        if (symbolsMode)
+            symbolCategoryIndex = (index + Apriell.Symbols.categories.length) % Apriell.Symbols.categories.length;
+        else
+            categoryIndex = (index + Apriell.EmojiData.categories.length) % Apriell.EmojiData.categories.length;
+        searchField.text = "";
+        rebuild(true);
+        searchField.forceActiveFocus();
+    }
+
+    function setMode(symbols) {
+        symbolsMode = symbols;
         searchField.text = "";
         rebuild(true);
         searchField.forceActiveFocus();
@@ -75,7 +95,17 @@ PanelWindow {
 
     function copySelected() {
         const item = selectedEntry();
-        if (item)
+        if (item && symbolsMode)
+            Apriell.Symbols.act(item.symbol, "copy");
+        else if (item)
+            Apriell.EmojiData.copy(item.emoji);
+    }
+
+    function activateSelected() {
+        const item = selectedEntry();
+        if (item && symbolsMode)
+            Apriell.Symbols.act(item.symbol, "insert");
+        else if (item)
             Apriell.EmojiData.copy(item.emoji);
     }
 
@@ -84,6 +114,10 @@ PanelWindow {
             closeTimer.stop();
             closing = false;
             categoryIndex = 0;
+            symbolCategoryIndex = 1;
+            symbolsMode = false;
+            Apriell.Symbols.start();
+            Apriell.Symbols.prepareTarget();
             searchField.text = "";
             rebuild(true);
             panelShown = true;
@@ -101,6 +135,12 @@ PanelWindow {
         target: Apriell.EmojiData
         function onEntriesChanged() { panelWindow.rebuild(false); }
         function onRecentValuesChanged() { panelWindow.rebuild(false); }
+    }
+
+    Connections {
+        target: Apriell.Symbols
+        function onEntriesChanged() { if (panelWindow.symbolsMode) panelWindow.rebuild(false); }
+        function onRecentValuesChanged() { if (panelWindow.symbolsMode) panelWindow.rebuild(false); }
     }
 
     Timer {
@@ -132,7 +172,7 @@ PanelWindow {
     Rectangle {
         id: frame
         width: Math.min(500, panelWindow.screen.width * 0.94)
-        height: 436
+        height: 470
         x: (panelWindow.width - width) / 2
         y: (panelWindow.height - height) / 2 + (panelWindow.panelShown ? 0 : 6)
         color: Qt.rgba(46 / 255, 45 / 255, 42 / 255, 0.94)
@@ -180,18 +220,25 @@ PanelWindow {
                     Text {
                         anchors.fill: parent
                         verticalAlignment: Text.AlignVCenter
-                        text: "Search emoji"
+                        text: panelWindow.symbolsMode ? "Search symbols" : "Search emoji"
                         color: Apriell.Theme.retroMuted
                         font: searchField.font
                         visible: !searchField.text
                     }
 
+                    Keys.priority: Keys.BeforeItem
                     Keys.onPressed: (event) => {
                         if (event.key === Qt.Key_Escape) {
                             Apriell.EmojiData.close();
                             event.accepted = true;
-                        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        } else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_M) {
+                            panelWindow.setMode(!panelWindow.symbolsMode);
+                            event.accepted = true;
+                        } else if (panelWindow.symbolsMode && (event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_C) {
                             panelWindow.copySelected();
+                            event.accepted = true;
+                        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                            panelWindow.activateSelected();
                             event.accepted = true;
                         } else if (event.key === Qt.Key_Right) {
                             panelWindow.select(Math.min(panelWindow.visibleEntries.length - 1, panelWindow.selectedIndex + 1));
@@ -206,7 +253,7 @@ PanelWindow {
                             panelWindow.select(Math.max(0, panelWindow.selectedIndex - 8));
                             event.accepted = true;
                         } else if ((event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) && !searchField.text.trim()) {
-                            panelWindow.setCategory(panelWindow.categoryIndex + (event.key === Qt.Key_Backtab || (event.modifiers & Qt.ShiftModifier) ? -1 : 1));
+                            panelWindow.setCategory(panelWindow.activeCategoryIndex + (event.key === Qt.Key_Backtab || (event.modifiers & Qt.ShiftModifier) ? -1 : 1));
                             event.accepted = true;
                         }
                     }
@@ -216,7 +263,7 @@ PanelWindow {
                     anchors.right: parent.right
                     anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
-                    text: searchField.text.trim() ? panelWindow.visibleEntries.length + "/" + Apriell.EmojiData.entries.length : ""
+                    text: searchField.text.trim() ? panelWindow.visibleEntries.length + "/" + (panelWindow.symbolsMode ? Apriell.Symbols.entries.length : Apriell.EmojiData.entries.length) : ""
                     color: Apriell.Theme.retroSecondary
                     font.family: Apriell.Theme.retroFontFamily
                     font.pixelSize: 12
@@ -232,28 +279,59 @@ PanelWindow {
 
             Item {
                 width: parent.width
+                height: 34
+                Row {
+                    x: 8
+                    y: 4
+                    spacing: 6
+                    Repeater {
+                        model: ["Emoji", "Symbols"]
+                        delegate: Rectangle {
+                            required property string modelData
+                            width: modelData === "Emoji" ? 56 : 72
+                            height: 25
+                            color: (modelData === "Symbols") === panelWindow.symbolsMode ? Apriell.Theme.retroHighlight : "transparent"
+                            border.width: 1
+                            border.color: Apriell.Theme.retroSecondary
+                            Text {
+                                anchors.centerIn: parent
+                                text: modelData
+                                color: (modelData === "Symbols") === panelWindow.symbolsMode ? Apriell.Theme.retroBackground : Apriell.Theme.retroText
+                                font.family: Apriell.Theme.retroFontFamily
+                                font.pixelSize: 12
+                            }
+                            MouseArea { anchors.fill: parent; onClicked: panelWindow.setMode(modelData === "Symbols") }
+                        }
+                    }
+                }
+                Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Apriell.Theme.retroDivider }
+            }
+
+            Item {
+                width: parent.width
                 height: 44
                 Row {
                     x: 8
                     y: 6
                     spacing: 2
                     Repeater {
-                        model: Apriell.EmojiData.categories.length
+                        model: panelWindow.activeCategories.length
                         delegate: Item {
                             required property int index
-                            width: (frame.width - 4 - 16 - 16) / 9
+                            width: (frame.width - 4 - 16 - 16) / panelWindow.activeCategories.length
                             height: 32
                             Rectangle {
                                 anchors.fill: parent
-                                color: index === panelWindow.categoryIndex && !searchField.text.trim() ? Apriell.Theme.retroHighlight : "transparent"
+                                color: index === panelWindow.activeCategoryIndex && !searchField.text.trim() ? Apriell.Theme.retroHighlight : "transparent"
                                 border.width: 1
-                                border.color: index === panelWindow.categoryIndex && !searchField.text.trim() ? Apriell.Theme.retroHighlight : tabMouse.containsMouse ? Apriell.Theme.retroText : "transparent"
+                                border.color: index === panelWindow.activeCategoryIndex && !searchField.text.trim() ? Apriell.Theme.retroHighlight : tabMouse.containsMouse ? Apriell.Theme.retroText : "transparent"
                             }
                             Text {
                                 anchors.centerIn: parent
-                                text: panelWindow.categoryGlyphs[index]
-                                font.family: "Noto Color Emoji"
+                                text: panelWindow.symbolsMode ? panelWindow.symbolCategoryGlyphs[index] : panelWindow.categoryGlyphs[index]
+                                font.family: panelWindow.symbolsMode ? "Noto Sans" : "Noto Color Emoji"
                                 font.pixelSize: 16
+                                color: index === panelWindow.activeCategoryIndex && !searchField.text.trim() ? Apriell.Theme.retroBackground : Apriell.Theme.retroText
                             }
                             MouseArea {
                                 id: tabMouse
@@ -278,7 +356,7 @@ PanelWindow {
                 Text {
                     x: 12
                     y: 8
-                    text: searchField.text.trim() ? "Results" : Apriell.EmojiData.categories[panelWindow.categoryIndex]
+                    text: searchField.text.trim() ? "Results" : panelWindow.activeCategories[panelWindow.activeCategoryIndex]
                     color: Apriell.Theme.retroSecondary
                     font.family: Apriell.Theme.retroFontFamily
                     font.pixelSize: 11
@@ -320,9 +398,10 @@ PanelWindow {
                                 }
                                 Text {
                                     anchors.centerIn: parent
-                                    text: modelData.emoji
-                                    font.family: "Noto Color Emoji"
-                                    font.pixelSize: 22
+                                    text: panelWindow.entryValue(modelData)
+                                    font.family: panelWindow.symbolsMode ? "Noto Sans" : "Noto Color Emoji"
+                                    font.pixelSize: panelWindow.symbolsMode && modelData.category === "Kaomoji" ? 12 : 22
+                                    color: index === panelWindow.selectedIndex ? Apriell.Theme.retroBackground : Apriell.Theme.retroText
                                 }
                                 MouseArea {
                                     anchors.fill: parent
@@ -330,7 +409,10 @@ PanelWindow {
                                     onEntered: panelWindow.select(index)
                                     onClicked: {
                                         panelWindow.select(index);
-                                        Apriell.EmojiData.copy(modelData.emoji);
+                                        if (panelWindow.symbolsMode)
+                                            Apriell.Symbols.act(modelData.symbol, "insert");
+                                        else
+                                            Apriell.EmojiData.copy(modelData.emoji);
                                     }
                                 }
                             }
@@ -343,7 +425,7 @@ PanelWindow {
                     y: 30
                     width: parent.width - 24
                     horizontalAlignment: Text.AlignHCenter
-                    text: !Apriell.EmojiData.loaded ? (Apriell.EmojiData.error || "Loading emoji") : searchField.text.trim() ? "No matches" : panelWindow.categoryIndex === 0 ? "No recent emoji" : "No matches"
+                    text: panelWindow.symbolsMode ? (!Apriell.Symbols.loaded ? (Apriell.Symbols.error || "Loading symbols") : Apriell.Symbols.error || (searchField.text.trim() ? "No matches" : panelWindow.symbolCategoryIndex === 0 ? "No recent symbols" : "No matches")) : !Apriell.EmojiData.loaded ? (Apriell.EmojiData.error || "Loading emoji") : searchField.text.trim() ? "No matches" : panelWindow.categoryIndex === 0 ? "No recent emoji" : "No matches"
                     visible: panelWindow.visibleEntries.length === 0
                     color: Apriell.Theme.retroSecondary
                     font.family: Apriell.Theme.retroFontFamily
@@ -361,23 +443,30 @@ PanelWindow {
                 }
                 Text {
                     x: 12
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: panelWindow.selectedEntry() ? panelWindow.selectedEntry().emoji : ""
-                    font.family: "Noto Color Emoji"
-                    font.pixelSize: 30
+                    y: panelWindow.kaomojiPreview ? 2 : (parent.height - implicitHeight) / 2
+                    width: panelWindow.kaomojiPreview ? parent.width - 24 : 45
+                    text: panelWindow.entryValue(panelWindow.selectedEntry())
+                    font.family: panelWindow.symbolsMode ? "Noto Sans" : "Noto Color Emoji"
+                    font.pixelSize: panelWindow.kaomojiPreview ? 18 : 30
+                    color: Apriell.Theme.retroText
+                    elide: Text.ElideRight
                 }
                 Column {
-                    x: 60
-                    anchors.verticalCenter: parent.verticalCenter
+                    x: panelWindow.kaomojiPreview ? 12 : 60
+                    y: panelWindow.kaomojiPreview ? 29 : (parent.height - implicitHeight) / 2
                     spacing: 2
                     Text {
                         text: panelWindow.selectedEntry() ? panelWindow.selectedEntry().name : ""
+                        width: frame.width - (panelWindow.kaomojiPreview ? 28 : 75)
+                        elide: Text.ElideRight
                         color: Apriell.Theme.retroText
                         font.family: Apriell.Theme.retroFontFamily
                         font.pixelSize: 13
                     }
                     Text {
-                        text: panelWindow.selectedEntry() ? ":" + panelWindow.selectedEntry().code + ":" : ""
+                        text: panelWindow.selectedEntry() ? (panelWindow.symbolsMode ? panelWindow.selectedEntry().codepoint || "" : panelWindow.selectedEntry().code ? ":" + panelWindow.selectedEntry().code + ":" : "") : ""
+                        width: frame.width - (panelWindow.kaomojiPreview ? 28 : 75)
+                        elide: Text.ElideRight
                         color: Apriell.Theme.retroSecondary
                         font.family: Apriell.Theme.retroFontFamily
                         font.pixelSize: 12
@@ -398,7 +487,7 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 16
                     Repeater {
-                        model: ["←↑↓→ move", "↵ copy", "tab category", "esc close"]
+                        model: panelWindow.symbolsMode ? ["←↑↓→ move", "↵ insert", "ctrl+c copy", "tab group", "ctrl+m emoji", "esc close"] : ["←↑↓→ move", "↵ copy", "tab category", "ctrl+m symbols", "esc close"]
                         delegate: Text {
                             required property string modelData
                             text: modelData
