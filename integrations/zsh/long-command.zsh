@@ -62,3 +62,4 @@ preexec_functions=(_apriell_long_command_preexec ${preexec_functions:#_apriell_l
 precmd_functions=(_apriell_long_command_precmd ${precmd_functions:#_apriell_long_command_precmd})
 
 source "${${(%):-%x}:A:h}/generate-command.zsh"
+source "${${(%):-%x}:A:h}/explain-command.zsh"

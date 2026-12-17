@@ -68,6 +68,13 @@ install = "copy-file"
 dependencies = ["zsh", "python3", "codex CLI with ChatGPT login"]
 notes = "Loaded by long-command.zsh in interactive Zsh. Enter ?? request, then press Enter once to generate an editable command through codex exec. Set APRIELL_COMMAND_MODEL to override the Codex model. The request is sent to Codex; no environment values or project files are included."
 
+[zsh_explain_command]
+source = "zsh/explain-command.zsh"
+target = "${XDG_CONFIG_HOME}/quickshell/apriell/integrations/zsh/explain-command.zsh"
+install = "copy-file"
+dependencies = ["zsh", "python3", "codex CLI with ChatGPT login"]
+notes = "Loaded by long-command.zsh in interactive Zsh. Ctrl+X Ctrl+G explains the current buffer without executing or changing it. The buffer is sent to Codex after credential-like text is rejected."
+
 [tmux]
 source = "tmux/tmux.conf"
 target = "${XDG_CONFIG_HOME}/tmux/tmux.conf"
