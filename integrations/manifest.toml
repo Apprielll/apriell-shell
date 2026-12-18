@@ -75,6 +75,13 @@ install = "copy-file"
 dependencies = ["zsh", "python3", "codex CLI with ChatGPT login"]
 notes = "Loaded by long-command.zsh in interactive Zsh. Ctrl+X Ctrl+G explains the current buffer without executing or changing it. The buffer is sent to Codex after credential-like text is rejected."
 
+[zsh_edit_command_line]
+source = "zsh/edit-command-line.zsh"
+target = "${XDG_CONFIG_HOME}/quickshell/apriell/integrations/zsh/edit-command-line.zsh"
+install = "copy-file"
+dependencies = ["zsh", "neovim", "nvimrl profile"]
+notes = "Loaded by long-command.zsh in interactive Zsh. Ctrl+X Ctrl+E opens the ZLE buffer in the nvimrl terminal profile with Zsh syntax. Auto-save, ShaDa and persistent undo are disabled for the temporary command file; :wq applies edits and :q! cancels them. The ZLE temporary file is removed when the widget returns."
+
 [tmux]
 source = "tmux/tmux.conf"
 target = "${XDG_CONFIG_HOME}/tmux/tmux.conf"

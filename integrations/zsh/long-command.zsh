@@ -63,3 +63,4 @@ precmd_functions=(_apriell_long_command_precmd ${precmd_functions:#_apriell_long
 
 source "${${(%):-%x}:A:h}/generate-command.zsh"
 source "${${(%):-%x}:A:h}/explain-command.zsh"
+source "${${(%):-%x}:A:h}/edit-command-line.zsh"
