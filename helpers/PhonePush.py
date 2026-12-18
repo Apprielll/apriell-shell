@@ -16,7 +16,7 @@ CONFIG = Path(os.environ.get("APRIELL_PHONE_PUSH_CONFIG", str(Path.home() / ".co
 RUNTIME = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")) / "apriell"
 SEEN = RUNTIME / "phone-push-seen.json"
 LOCK = RUNTIME / "phone-push.lock"
-LABELS = {"npm", "pnpm", "yarn", "bun", "cargo", "make", "ninja", "cmake", "git", "pacman", "paru", "yay", "docker", "podman", "python", "python3", "pytest", "pip", "pip3", "uv", "go", "rustc", "gcc", "g++", "clang", "curl", "wget", "rsync", "scp", "ssh", "ffmpeg", "node", "mvn", "gradle"}
+LABELS = {"npm", "pnpm", "yarn", "bun", "cargo", "make", "ninja", "cmake", "git", "pacman", "paru", "yay", "docker", "podman", "python", "python3", "pytest", "pip", "pip3", "uv", "go", "rustc", "gcc", "g++", "clang", "curl", "xh", "wget", "rsync", "scp", "ssh", "ffmpeg", "node", "mvn", "gradle"}
 
 
 def load_config():
